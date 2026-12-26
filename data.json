@@ -140,10 +140,13 @@
   "sample4": {
    "soldOut": true
   },
-  "sample9": {
+  "sample11": {
    "soldOut": true
   },
-  "sample12": {
+  "sample8": {
+   "soldOut": true
+  },
+  "sample19": {
    "soldOut": true
   }
  },
