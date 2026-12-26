@@ -105,7 +105,7 @@
     "50": "9",
     "100": "NT$2,150 (sample)"
    },
-   "soldOut": true,
+   "soldOut": false,
    "stock": null
   },
   "sample0": {
@@ -127,6 +127,9 @@
    "stock": null,
    "soldOut": false,
    "img": "my4h8d4v.png"
+  },
+  "sample2": {
+   "soldOut": true
   }
  },
  "site/orders": {
