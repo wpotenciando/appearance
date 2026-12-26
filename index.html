@@ -230,14 +230,14 @@ return{sha:j.sha,data:JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j
 const r=await fetch("data.json",{cache:"no-store"});if(r.status===404)return{data:{}};if(!r.ok)throw new Error("Could not load");return{data:await r.json()}}
 let cache=null,queue=Promise.resolve();const subs=[];
 const read=()=>cache||(cache=load().then(x=>x.data).catch(e=>{cache=null;throw e}));
-// changes wait in this browser until you press Save; only Orders are written right away
+// all changes, orders too, wait in this browser until you press Save or Save and exit
 const pending=[],files=new Map(),gone=new Set();
 const chain=fn=>{const job=queue.then(fn);queue=job.catch(()=>{});return job};
 const show=data=>{cache=Promise.resolve(data);subs.forEach(f=>f(data))};
 const put=async change=>{const{sha,data}=await load();change(data);
 await must(await call("/contents/data.json",{method:"PUT",body:JSON.stringify({message:"Update site",sha,content:b64(new TextEncoder().encode(JSON.stringify(data,null,1)))})}));return data};
 const stage=change=>chain(async()=>{const data=structuredClone(await read());change(data);pending.push(change);show(data);window.ghChanged?.()});
-const write=(p,change)=>p!=="site/orders"?stage(change):chain(async()=>{const data=await put(change);pending.forEach(f=>f(data));show(data)});
+const write=(p,change)=>stage(change);
 window.ghPending=()=>pending.length+files.size+gone.size>0;
 window.ghDiscard=()=>chain(async()=>{pending.length=0;files.clear();gone.clear();cache=null;show(await read())});
 window.ghCommit=()=>chain(async()=>{
@@ -431,11 +431,11 @@ const rows=(o,who)=>el("dl",{},...[["Name",who?.name],["Address",who?.address],[
 const draw=()=>board.replaceChildren(...["New order","Delivered"].map(status=>{const found=list.filter(o=>o.status===status);
 return el("section",{},el("h3",{textContent:status+" ("+found.length+")"}),...found.map(o=>{
 const move=el("button",{type:"button",className:"btn",textContent:status==="Delivered"?"Back to New order":"Mark delivered",onclick:()=>save(list.map(n=>n.ref===o.ref?{...n,status:status==="Delivered"?"New order":"Delivered"}:n))});
-const del=el("button",{type:"button",className:"remove",textContent:"Remove",onclick:()=>{if(del.dataset.sure)save(list.filter(n=>n.ref!==o.ref)).then(ok=>{if(ok){delete buyers[o.ref.toUpperCase()];keep()}});else{del.dataset.sure="1";del.textContent="Click again to remove"}}});
+const del=el("button",{type:"button",className:"remove",textContent:"Remove",onclick:()=>{if(del.dataset.sure)save(list.filter(n=>n.ref!==o.ref));else{del.dataset.sure="1";del.textContent="Click again to remove"}}});
 return el("article",{},el("b",{textContent:o.ref}),rows(o,buyers[o.ref.toUpperCase()]),move,del)}))}));
 let busy=false;
 const save=async next=>{if(busy)return false;busy=true;note.textContent="Saving…";
-try{await db.doc("site/orders").set({list:next});list=next;draw();note.textContent="Saved";return true}
+try{await db.doc("site/orders").set({list:next});list=next;draw();note.textContent=window.ghCommit?"Not published yet. Go back and tap Save and exit.":"Saved";return true}
 catch{note.textContent="Could not save, try again";return false}finally{busy=false}};
 const form=el("form",{onsubmit:async e=>{e.preventDefault();const text=input.value.replace(/\r/g,"").trim();if(!text)return;
 const ref=(text.match(/AP-[^\s~]+-[a-z0-9]{4}\b/i)||[])[0];
