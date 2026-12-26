@@ -1,0 +1,534 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Appearance Parfums</title>
+<meta name="claude:search" content="An elegant animated perfume boutique website with sample fragrances. Visitors pick a scent, see its bottle and fragrance notes, and copy an order message. A customizable perfume brand landing page.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Italiana&family=Jost:wght@300;400;500&display=swap">
+<style>
+/* Layout: hero bottle beside the name, scent picker, note timeline, story, order */
+:root{--bg:#efefed;--fg:#262329;--soft:#68636c;--line:#26232922;--card:#f7f7f5;--scent:#b4607a;
+--display:"Italiana",Didot,Georgia,serif;--body:"Jost","Century Gothic",sans-serif}
+:root[data-mode="dark"]{--bg:#1a191c;--fg:#eeedeb;--soft:#aeabb1;--line:#eeedeb22;--card:#232226;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{transition:background-color .5s,color .5s;background:var(--bg);color:var(--fg);font:300 16px/1.7 var(--body);overflow-x:hidden}
+.wrap{max-width:1080px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:28px}
+nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-block:22px}
+nav b{font:400 1.6rem var(--display);letter-spacing:.2em}
+nav div{display:flex;gap:22px}
+nav a{color:var(--fg);text-decoration:none;background:linear-gradient(var(--scent),var(--scent)) 0 100%/0 1px no-repeat;transition:background-size .4s}
+nav a:hover{background-size:100% 1px}
+.btn{display:inline-block;font:400 .95rem var(--body);padding:13px 30px;border:1px solid var(--fg);background:transparent;color:var(--fg);border-radius:99px;text-decoration:none;cursor:pointer;transition:.35s}
+.btn:hover{background:var(--fg);color:var(--bg)}
+:focus-visible{outline:2px solid var(--scent);outline-offset:3px}
+.quote{min-height:440px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:34px;padding-block:48px 72px}
+.quote blockquote{margin:0;max-width:17ch;font:italic 300 clamp(2.6rem,6.4vw,5.6rem)/1.12 "Cormorant Garamond",Garamond,Georgia,serif;text-wrap:balance}
+.quote blockquote span{display:inline-block;animation:bloom 1.8s ease both}
+.quote blockquote .hi{color:color-mix(in srgb,var(--scent) 70%,var(--fg));transition:color 1s}
+.quote i{width:1px;height:70px;background:linear-gradient(var(--scent),transparent);animation:drop 1.6s 2s ease both;transform-origin:top}
+@keyframes bloom{from{opacity:0;filter:blur(12px);transform:translateY(14px)}}
+@keyframes drop{from{transform:scaleY(0)}}
+.shop{padding-block:0;border:0}
+.shop>.wrap{background:linear-gradient(var(--line),var(--line)) top/calc(100% - 32px) 1px no-repeat;padding-block:70px}
+.shop>.wrap{max-width:none}
+.shop .photo{aspect-ratio:1;padding:40px 24px 20px}
+:root:not([data-mode="dark"]) .photo img{mix-blend-mode:multiply}
+.mode{font:inherit;color:var(--fg);background:none;border:1px solid var(--line);border-radius:99px;padding:0 14px;cursor:pointer}
+.shop h2{text-align:center}
+.tools{text-align:center;margin-bottom:28px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;max-width:760px;margin:0 auto 36px;text-align:left}
+.form label{font-size:.85rem;display:flex;flex-direction:column;gap:4px;min-width:0}
+.form input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--fg);width:100%}
+.form .end{grid-column:1/-1;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 8px}
+.product{position:relative;text-align:center;min-width:0;overflow-wrap:anywhere}
+.photo{aspect-ratio:4/5;display:grid;place-items:center;border-bottom:1px solid var(--line);margin-bottom:14px;padding:44px 18px 24px}
+.photo img,.photo svg{width:100%;height:100%;object-fit:contain;min-height:0;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.photo{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.product:hover .photo>*{transform:scale(1.05)}
+.product b{display:block;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.product span{display:block;color:var(--soft)}
+.product strong{display:block;font-weight:500;margin-top:4px}
+.heart{position:absolute;top:8px;right:8px;background:none;border:0;font-size:1.5rem;line-height:1;cursor:pointer;color:var(--fg);padding:6px}
+.heart[aria-pressed="true"]{color:#b4607a}
+.remove{margin-top:8px;background:none;border:0;text-decoration:underline;color:var(--soft);font:inherit;font-size:.85rem;cursor:pointer}
+@media(max-width:860px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.quote blockquote span{filter:none;opacity:1}}
+.wave{animation:wave 5s linear infinite}
+section{padding-block:70px;border-top:1px solid var(--line)}
+.grid{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 2px;scrollbar-width:none;min-width:0}
+.grid::-webkit-scrollbar{display:none}
+.card{font:inherit;color:inherit;text-align:left;background:var(--card);border:1px solid var(--line);padding:24px;border-radius:14px;cursor:pointer;transition:transform .5s,border-color .5s;min-width:0;flex:0 0 calc((100% - 36px)/3);scroll-snap-align:start}
+.card:hover{transform:translateY(-8px)}
+.card[aria-pressed="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+.card svg{display:block;width:62%;margin:14px auto 20px}
+.arrows{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}
+.arrows .btn{width:52px;height:52px;padding:0;font-size:1.3rem}
+.card h3{font-size:1.7rem}
+.card small{color:var(--soft);font-size:.9rem}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.notes>div{animation:rise .8s both}
+.notes i{display:block;height:2px;background:var(--scent);margin-bottom:18px;transform-origin:left;animation:draw 1.4s both}
+.notes h3{font-size:1.9rem}
+.notes time{color:var(--soft);font-size:.9rem}
+.story{max-width:640px;margin:auto;text-align:center;font-size:1.15rem}
+.order{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.order>*{min-width:0}
+pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;font:300 1rem/1.7 var(--body);margin:0 0 16px}
+footer{padding-block:36px;color:var(--soft);font-size:.85rem;text-align:center}
+.card{padding:0;perspective:1200px}
+.inner{position:relative;min-height:520px;transition:transform .9s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.card.flipped .inner{transform:rotateY(180deg)}
+.front,.back{position:absolute;inset:0;padding:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px}
+.back{transform:rotateY(180deg);align-items:stretch;text-align:left;background:var(--card);border:1px solid var(--c);}
+.back dl{margin:14px 0 0}
+.back dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.back dt{font-family:var(--display);font-size:1.2rem}
+.back dd{margin:0;color:var(--soft);font-size:.92rem;text-align:right}
+.back p{margin:18px 0 0;font-size:.95rem}
+.card .hint{display:block;margin-top:14px;font-size:1rem;font-weight:500;color:var(--fg);text-decoration:underline;text-underline-offset:4px}
+.about{border-top:1px solid var(--line);padding-top:18px;margin-top:10px}
+.about dl{margin:10px 0 22px}
+.about dl>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.about dt{font-weight:500}
+.about dd{margin:0;text-align:right}
+.card .buy{margin-top:14px;padding:8px 24px;align-self:center}
+.back b{font-weight:500;color:var(--c)}
+.card:focus-visible{outline:2px solid var(--c);outline-offset:4px}
+body.viewing .quote,body.viewing #collection,body.viewing #shop,body.viewing #story,body.viewing #order,body.viewing footer{display:none}
+.product a{display:block;color:inherit;text-decoration:none}
+.detail{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);padding-block:24px 80px;animation:rise .6s ease both}
+.goback{display:inline-block;color:var(--fg);text-decoration:none;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;margin-bottom:18px}
+.big{height:min(560px,110vw);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.big img,.big svg{width:100%;height:100%;min-height:0;object-fit:contain}
+.info{min-width:0;overflow-wrap:anywhere}
+.info small{display:block;color:var(--soft);letter-spacing:.18em;text-transform:uppercase}
+.info h1{font:400 clamp(1.6rem,3vw,2.2rem)/1.25 var(--body);letter-spacing:.04em;text-transform:uppercase;margin:6px 0 8px}
+.info .price{font-size:1.25rem;font-weight:500;margin:14px 0 18px}
+.row{border-top:1px solid var(--line);padding-block:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chip,.step button{font:inherit;color:var(--fg);background:none;border:1px solid var(--line);padding:2px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.chip:disabled{color:var(--soft);text-decoration:line-through;cursor:default;opacity:.6}
+.step{display:flex;margin-bottom:22px}
+.step button{width:44px;height:44px}
+.step output{width:48px;display:grid;place-items:center;border-block:1px solid var(--line)}
+.wide{display:block;width:100%;padding:15px;margin-bottom:12px;font:500 .82rem var(--body);letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--fg);background:none;color:var(--fg);cursor:pointer}
+.wide.solid{background:var(--fg);color:var(--bg)}
+@media(max-width:760px){.detail{grid-template-columns:minmax(0,1fr)}.big{height:380px}}
+.dev{text-align:center;padding-bottom:24px;color:var(--soft);font-size:.8rem}
+.dev>button{font:inherit;color:var(--soft);background:none;border:0;cursor:pointer;letter-spacing:.14em;text-transform:uppercase;padding:8px;opacity:.7}
+.dev>button:hover{opacity:1}
+.dev form{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dev input,.dev form button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:6px 12px}
+[data-edit]{white-space:pre-line}
+body.editing [data-edit]{outline:1px dashed var(--scent);outline-offset:3px;cursor:text}
+body.editing{padding-bottom:90px}
+.card img{display:block;width:62%;height:250px;object-fit:contain;margin:14px auto 20px}
+.editor{margin-top:32px;display:grid;gap:10px}
+.editor details{border:1px solid var(--line);border-radius:8px;padding:10px 16px;background:var(--card)}
+.editor summary{cursor:pointer}
+.editor .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;padding-block:12px}
+.editor label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;min-width:0}
+.editor input{font:inherit;width:100%;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 10px}
+.editor input[type=checkbox]{width:auto}
+.editor .check{flex-direction:row;align-items:center;gap:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--card);border-top:1px solid var(--line)}
+.bar .btn{padding:8px 22px}
+.bar .primary{background:var(--fg);color:var(--bg)}
+.product.out .photo>*,.card .out-art{opacity:.4}
+.product em,.card em{display:block;font-style:normal;text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;color:var(--soft);margin-top:4px}
+.stockbtn{display:block;margin:10px auto 0;font:inherit;font-size:.85rem;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 16px;cursor:pointer}
+.stockfield{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:10px;font-size:.85rem}
+.stockfield input{font:inherit;width:80px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:4px 8px;text-align:center}
+@keyframes rise{from{transform:translateY(34px);opacity:.01}}
+@keyframes float{50%{transform:translateY(-16px)}}
+@keyframes breathe{50%{transform:scale(1.12)}}
+@keyframes wave{to{transform:translateX(-100px)}}
+@keyframes draw{from{transform:scaleX(0)}}
+@media(max-width:760px){.hero,.notes,.order{grid-template-columns:1fr}.card{flex-basis:78%}.hero{text-align:center}.hero p{margin-inline:auto}.card svg{width:44%}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.refbox{margin:auto;width:min(420px,calc(100% - 32px));text-align:center;padding:28px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);overflow-wrap:anywhere}
+.refbox::backdrop{background:#0008}
+.refbox strong{display:block;font-size:1.7rem;font-weight:500;letter-spacing:.08em;user-select:all}
+.refbox a{color:inherit}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-bottom:24px}
+.board section{padding:0;border:0}
+.board article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:12px;overflow-wrap:anywhere}
+.board article b,.board article small{display:block}
+.board pre{border:0;padding:0;margin:10px 0}
+.orders{width:100%;height:100%;max-width:100%;max-height:100%;margin:0;border:0;padding:40px max(16px,calc(50% - 420px));background:var(--bg);color:var(--fg)}
+.orders form{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.orders input{font:inherit;width:100%;padding:10px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:4px}
+</style>
+
+<div class="wrap">
+<nav><b data-edit="brand">APPEARANCE</b><div><a href="#collection" data-edit="nav1">Best seller</a><a href="#shop" data-edit="nav2">Shop</a><a href="#story" data-edit="nav3">Story</a><a href="#order" data-edit="nav4">Order</a><button class="mode" id="mode" type="button">Dark</button></div></nav>
+<div id="detail" class="detail" hidden></div>
+<header class="quote">
+  <blockquote id="quote"></blockquote>
+  <i aria-hidden="true"></i>
+</header>
+<section id="collection"><h2 data-edit="h1">Best seller</h2><div class="grid" id="cards"></div><div class="arrows"><button class="btn" id="prev" aria-label="Previous scents">←</button><button class="btn" id="next" aria-label="Next scents">→</button></div><div class="editor" id="editor" hidden></div></section>
+
+</div>
+<section id="shop" class="shop"><div class="wrap">
+  <h2 data-edit="h2">Shop</h2>
+  <div class="tools" id="tools" hidden><button class="btn" id="add" type="button">+ Add perfume</button></div>
+  <form class="form" id="form" hidden>
+    <label>Photo (white background looks best)<input type="file" id="fPhoto" accept="image/png,image/jpeg,image/webp,image/gif" required></label>
+    <label>Brand<input id="fBrand" value="Appearance" maxlength="60" required></label>
+    <label>Perfume name<input id="fName" maxlength="90" required></label>
+    <label>Type<input id="fSize" placeholder="Eau de Parfum" maxlength="60" required></label>
+    <label>10 ml price<input id="f10" maxlength="30"></label><label>50 ml price<input id="f50" maxlength="30"></label><label>100 ml price<input id="f100" maxlength="30"></label>
+    
+    <label>Top notes<input id="fTop" maxlength="90"></label><label>Heart notes<input id="fHeart" maxlength="90"></label><label>Base notes<input id="fBase" maxlength="90"></label><label>Good for<input id="fGood" maxlength="90"></label><div class="end"><button class="btn" id="save">Post perfume</button><span id="status" role="status"></span></div>
+  </form>
+  <div class="products" id="products"></div>
+</div></section>
+<div class="wrap">
+<section id="story"><div class="story"><h2 data-edit="h3">Our story</h2><p data-edit="story">Every bottle begins with a moment worth keeping: a garden after rain, a warm evening, clean linen in the sun. We blend each scent to bring that moment back.</p></div></section>
+<section id="order"><h2 data-edit="h4">Order yours</h2><div class="order">
+  <p data-edit="order">Choose a scent above, copy the message and send it to us on your favorite chat app.
+
+Add your Instagram, Facebook or phone number here.</p>
+  <div><pre id="msg"></pre><button class="btn" id="copy">Copy message</button></div>
+</div></section>
+<footer data-edit="footer">Appearance Parfums · Sample brand and products for preview</footer>
+<div class="dev"><button type="button" id="devBtn">Developer mode</button>
+<form id="devForm" hidden><input type="password" id="devPass" aria-label="Developer password" placeholder="Password" autocomplete="off" required><button>Enter</button></form>
+<div id="devMsg" role="status"></div></div>
+<div class="bar" id="bar" hidden><span id="barMsg" role="status">Developer mode: tap dashed text to edit</span><button class="btn" id="ordersBtn" type="button">Orders</button><button class="btn primary" id="saveExit" type="button">Save and exit</button><button class="btn" id="discard" type="button">Exit without saving</button></div>
+</div>
+
+<script>
+// GitHub storage: developer mode commits data.json and photos to this repository
+(()=>{if(window.claude)return;
+const user=location.hostname.split(".")[0],seg=location.pathname.split("/")[1]||"";
+const repo=seg&&!seg.includes(".")?seg:user+".github.io";
+const api=`https://api.github.com/repos/${user}/${repo}`;
+let token="";try{token=sessionStorage.getItem("ghToken")||""}catch{}
+const call=(path,opt={})=>fetch(api+path,{cache:"no-store",...opt,headers:{Accept:"application/vnd.github+json",...(token?{Authorization:"Bearer "+token}:{})}});
+const b64=bytes=>{let s="";for(let i=0;i<bytes.length;i+=32768)s+=String.fromCharCode(...bytes.subarray(i,i+32768));return btoa(s)};
+const must=async r=>{if(!r.ok)throw new Error("GitHub error "+r.status);return r.json()};
+async function load(){if(token){const r=await call("/contents/data.json");if(r.status===404)return{data:{}};const j=await must(r);
+return{sha:j.sha,data:JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,"")),c=>c.charCodeAt(0))))}}
+const r=await fetch("data.json",{cache:"no-store"});if(r.status===404)return{data:{}};if(!r.ok)throw new Error("Could not load");return{data:await r.json()}}
+let cache=null,queue=Promise.resolve();const subs=[];
+const read=()=>cache||(cache=load().then(x=>x.data).catch(e=>{cache=null;throw e}));
+const write=change=>{const job=queue.then(async()=>{const{sha,data}=await load();change(data);
+await must(await call("/contents/data.json",{method:"PUT",body:JSON.stringify({message:"Update site",sha,content:b64(new TextEncoder().encode(JSON.stringify(data,null,1)))})}));
+cache=Promise.resolve(data);subs.forEach(f=>f(data))});queue=job.catch(()=>{});return job};
+const snap=d=>({exists:!!d,data:()=>structuredClone(d)});
+const watch=f=>{subs.push(f);read().then(f,()=>{})};
+const db={doc:p=>({get:async()=>snap((await read())[p]),set:v=>write(d=>d[p]=v),update:v=>write(d=>d[p]={...d[p],...v}),delete:()=>write(d=>delete d[p]),onSnapshot:cb=>watch(d=>cb(snap(d[p])))}),
+collection:c=>({onSnapshot:cb=>watch(d=>cb({docs:Object.keys(d).filter(k=>k.startsWith(c+"/")).map(k=>({id:k.slice(c.length+1),data:()=>structuredClone(d[k])}))}))})};
+const local={};window.photoURL=id=>local[id]||"images/"+encodeURIComponent(id);
+const assets={upload:async file=>{const id=Date.now().toString(36)+"."+(file.type.split("/")[1]||"jpg");
+await must(await call("/contents/images/"+id,{method:"PUT",body:JSON.stringify({message:"Add photo",content:b64(new Uint8Array(await file.arrayBuffer()))})}));
+local[id]=URL.createObjectURL(file);return{id}},
+delete:async id=>{const j=await must(await call("/contents/images/"+id));await must(await call("/contents/images/"+id,{method:"DELETE",body:JSON.stringify({message:"Remove photo",sha:j.sha})}))}};
+const check=async()=>{if(!token)return false;const r=await call("");return r.ok&&!!(await r.json()).permissions?.push};
+window.ghLogin=async()=>{if(!await check().catch(()=>false)){token=(prompt("Paste your GitHub token")||"").trim()}
+const ok=await check().catch(()=>false);try{ok?sessionStorage.setItem("ghToken",token):sessionStorage.removeItem("ghToken")}catch{}if(!ok)token="";cache=null;return ok};
+window.claude={use:async n=>({db,assets,user:{canEdit:check}})[n]};
+})();
+</script>
+<script>
+// EDIT YOUR PERFUMES HERE
+const P=[
+{name:"Rose Dusk",good:"romantic evenings and special dates",mood:"Soft floral",color:"#b4607a",price:"Price to be added",notes:["Pink pepper, lychee","Damask rose, peony","White musk, amber"]},
+{name:"Citrus Veil",good:"warm days, daily wear, the office",mood:"Bright and fresh",color:"#c08a1e",price:"Price to be added",notes:["Bergamot, yuzu","Neroli, green tea","Cedar, light musk"]},
+{name:"Midnight Iris",good:"cool evenings, winter, formal events",mood:"Deep and powdery",color:"#6a5fae",price:"Price to be added",notes:["Plum, cardamom","Iris, violet","Sandalwood, vanilla"]},
+{name:"Ocean Linen",good:"summer, the beach, fresh everyday wear",mood:"Clean and airy",color:"#3f8fa8",price:"Price to be added",notes:["Sea salt, lemon","Lily, sage","Driftwood, white musk"]},
+{name:"Amber Hour",good:"cool weather, dinners, cozy nights",mood:"Warm and sweet",color:"#b5652f",price:"Price to be added",notes:["Orange, cinnamon","Honey, jasmine","Amber, tonka bean"]},
+{name:"Green Orchard",good:"spring and autumn walks, casual outings",mood:"Crisp and fruity",color:"#5f8f55",price:"Price to be added",notes:["Green apple, pear","Fig leaf, freesia","Vetiver, soft woods"]}];
+const stages=[["Top notes","The first 15 minutes"],["Heart notes","The next few hours"],["Base notes","What lingers"]];
+let uid=0;
+function bottle(c){const id="b"+uid++;return `<svg viewBox="0 0 200 280" aria-hidden="true">
+<defs><clipPath id="${id}"><path d="M70 82Q30 92 30 134V240Q30 264 54 264H146Q170 264 170 240V134Q170 92 130 82Z"/></clipPath></defs>
+<rect x="72" y="14" width="56" height="48" rx="8" fill="currentColor"/><rect x="84" y="62" width="32" height="20" fill="${c}" opacity=".8"/>
+<g clip-path="url(#${id})"><rect width="200" height="280" fill="${c}" opacity=".12"/>
+<path class="wave" fill="${c}" opacity=".78" d="M0 136q25-12 50 0t50 0 50 0 50 0 50 0 50 0V280H0Z"/>
+<rect x="42" y="100" width="10" height="150" rx="5" fill="#fff" opacity=".35"/></g>
+<path d="M70 82Q30 92 30 134V240Q30 264 54 264H146Q170 264 170 240V134Q170 92 130 82Z" fill="none" stroke="currentColor" stroke-width="2"/>
+<rect x="66" y="170" width="68" height="44" fill="#fbf8fa"/><text x="100" y="197" text-anchor="middle" fill="#2a1c2e" font-family="Italiana,Georgia,serif" font-size="10" letter-spacing="1">APPEARANCE</text></svg>`}
+const $=i=>document.getElementById(i);
+const ML=["10","50","100"];
+// every perfume comes in every size; a size without its own price shows "Price to be added"
+function sizesOf(x){const own=(String(x.size||"").match(/(\d+)\s*ml/i)||[])[1],set=ML.some(n=>x.sizes?.[n]);
+return Object.fromEntries(ML.map(n=>[n,x.sizes?.[n]||(!set&&own===n?x.price:"Price to be added")]))}
+const typeOf=x=>String(x.size||"").replace(/\s*\d+\s*ml/i,"").trim();
+const mlText=()=>ML.join(" / ")+" ml";
+const fromPrice=x=>{const v=ML.map(n=>x.sizes?.[n]).filter(Boolean);return v.length>1?"From "+v[0]:v[0]||x.price};
+let cur=0;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const card=i=>{const p=P[i];const art=p.img?`<img src="${esc(window.photoURL?photoURL(p.img):'/_blob/'+encodeURIComponent(p.img))}" alt="${esc(p.name)}">`:bottle(esc(p.color));
+return `<div class="inner"><div class="front"><div class="${p.soldOut?"out-art":""}" style="width:100%">${art}</div><h3>${esc(p.name)}</h3><small>${esc(p.mood)} · ${mlText()}<br>${esc(fromPrice(p))}</small>${p.soldOut?"<em>Out of stock</em>":""}<span class="hint">Click for the notes</span><button type="button" class="btn buy">Check out</button></div><div class="back"><h3>${esc(p.name)}</h3><dl>${stages.map((st,j)=>`<div><dt>${st[0]}</dt><dd>${esc(p.notes[j])}</dd></div>`).join("")}</dl><p><b>Good for:</b> ${esc(p.good)}</p><button type="button" class="btn buy">Check out</button></div></div>`};
+// a best seller as a product; its id follows the name, so reordering cards keeps old reference numbers right
+function bestItem(p){let h=0;for(const c of p.name)h=(h*31+c.charCodeAt(0))>>>0;
+return {id:"best"+h.toString(36),brand:"Appearance",name:p.name,size:"",price:p.price,sizes:p.sizes,color:p.color,img:p.img,soldOut:p.soldOut,notes:p.notes,good:p.good}}
+// a product's own notes, else those of the best seller with the same name
+function noteInfo(x){const b=P.find(p=>p.name===x.name);
+return {notes:[0,1,2].map(i=>x.notes?.[i]??b?.notes[i]??""),good:x.good??b?.good??""}}
+function renderBest(){$("cards").innerHTML=P.map((p,i)=>`<div class="card" role="button" tabindex="0" aria-pressed="false" style="--c:${esc(p.color)}" data-i="${i}">${card(i)}</div>`).join("")}
+renderBest();
+function pick(i){cur=i;const p=P[i];
+document.documentElement.style.setProperty("--scent",p.color);
+document.querySelectorAll(".card").forEach(e=>e.setAttribute("aria-pressed",+e.dataset.i===i));
+$("msg").textContent=`Hello! I would like to order ${p.name}.\nSize: ${mlText()} (keep one)\nName:\nDelivery address:\nQuantity: 1`;
+$("copy").textContent="Copy message";}
+$("cards").onclick=e=>{const c=e.target.closest(".card");if(!c)return;
+if(e.target.closest(".buy")){location.hash="item-"+bestItem(P[+c.dataset.i]).id;return}
+const flip=!c.classList.contains("flipped");
+document.querySelectorAll(".card.flipped").forEach(x=>{if(x!==c)x.classList.remove("flipped")});
+c.classList.toggle("flipped",flip);pick(+c.dataset.i)};
+$("cards").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("card")){e.preventDefault();e.target.click()}};
+$("copy").onclick=()=>{const done=()=>$("copy").textContent="Copied";
+const fail=()=>{getSelection().selectAllChildren($("msg"));$("copy").textContent="Selected, now copy it"};
+navigator.clipboard?navigator.clipboard.writeText($("msg").textContent).then(done,fail):fail()};
+pick(0);
+const row=$("cards");
+function slide(dir){const step=row.firstElementChild.offsetWidth+18,max=row.scrollWidth-row.clientWidth;
+let to=row.scrollLeft+dir*step;
+if(dir>0&&row.scrollLeft>=max-5)to=0;
+if(dir<0&&row.scrollLeft<=5)to=max;
+row.scrollTo({left:to,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+$("next").onclick=()=>slide(1);$("prev").onclick=()=>slide(-1);
+$("collection").onkeydown=e=>{if(e.key==="ArrowRight"){e.preventDefault();slide(1)}if(e.key==="ArrowLeft"){e.preventDefault();slide(-1)}};
+// shop: perfumes you post are saved in the artifact
+let db=null,assets=null,owner=false,canEdit=false,dev=false,items=[],showSamples=true,editing=null;
+const liked=new Set();try{JSON.parse(localStorage.getItem("liked")||"[]").forEach(x=>liked.add(x))}catch{}
+const el=(tag,props,...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+function tile(x){const photo=el("div",{className:"photo"});
+if(x.svg)photo.innerHTML=x.svg;else if(x.img)photo.append(el("img",{src:(window.photoURL?photoURL(x.img):"/_blob/"+encodeURIComponent(x.img)),alt:x.name,loading:"lazy"}));else photo.innerHTML=bottle(x.color);
+const heart=el("button",{type:"button",className:"heart"});
+const paint=()=>{const on=liked.has(x.id);heart.textContent=on?"♥":"♡";heart.setAttribute("aria-pressed",on);heart.setAttribute("aria-label","Favorite "+x.name)};paint();
+heart.onclick=()=>{liked.has(x.id)?liked.delete(x.id):liked.add(x.id);paint();try{localStorage.setItem("liked",JSON.stringify([...liked]))}catch{}};
+const link=el("a",{href:"#item-"+x.id},photo,el("b",{textContent:x.brand}),el("span",{textContent:[x.name,typeOf(x),mlText()].filter(Boolean).join(" ")}),el("strong",{textContent:fromPrice(x)}));
+const out=isOut(x);const card=el("div",{className:out?"product out":"product"},heart,link);
+if(out)link.append(el("em",{textContent:"Out of stock"}));
+if(owner){
+const save=async(ctrl,changes)=>{ctrl.disabled=true;try{await saveProduct(x,changes);render()}catch{ctrl.disabled=false;note.textContent="Could not save, try again"}};
+const note=el("span",{});note.setAttribute("role","status");
+const b=el("button",{type:"button",className:"stockbtn",textContent:out?"Mark in stock":"Mark out of stock"});
+b.onclick=()=>save(b,out?{soldOut:false,stock:null}:{soldOut:true});
+const edit=el("button",{type:"button",className:"remove",textContent:"Edit product"});
+edit.onclick=()=>{editing=x;$("form").hidden=false;$("fPhoto").required=false;
+$("fBrand").value=x.brand;$("fName").value=x.name;$("fSize").value=typeOf(x);const info=noteInfo(x);["fTop","fHeart","fBase"].forEach((id,i)=>$(id).value=info.notes[i]);$("fGood").value=info.good;ML.forEach(m=>$("f"+m).value=sizesOf(x)[m]||"");$("save").textContent="Save changes";$("status").textContent="Editing "+x.name;$("form").scrollIntoView({block:"center"})};
+card.append(b,edit);
+if(!isSample(x)){const del=el("button",{type:"button",className:"remove",textContent:"Remove"});
+del.onclick=async()=>{if(del.dataset.sure!=="1"){del.dataset.sure="1";del.textContent="Click again to remove";return}
+del.disabled=true;try{await db.doc("perfumes/"+x.id).delete()}catch{del.disabled=false;del.textContent="Could not remove, try again";return}
+try{await assets.delete(x.img)}catch{}};card.append(" ",del)}
+if(isSample(x)){const del=el("button",{type:"button",className:"remove",textContent:"Remove"});
+del.onclick=()=>{if(del.dataset.sure!=="1"){del.dataset.sure="1";del.textContent="Click again to remove";return}save(del,{removed:true})};card.append(" ",del)}
+card.append(note)}
+return card}
+// 20 preview perfumes; they fill the empty places until you post your own.
+function sampleArt(shape,c){
+const body=[
+'<rect x="55" y="92" width="90" height="150" rx="10"/>',
+'<circle cx="100" cy="170" r="70"/>',
+'<path d="M72 92H128L148 232Q150 242 138 242H62Q50 242 52 232Z"/>',
+'<rect x="40" y="120" width="120" height="120" rx="34"/>',
+'<path d="M68 242V128Q68 92 100 92T132 128V242Z"/>'][shape];
+const top=[92,100,92,120,92][shape];
+const cap=[
+'<rect x="76" y="40" width="48" height="40" rx="3"/>',
+'<circle cx="100" cy="62" r="24"/>',
+'<rect x="84" y="30" width="32" height="50" rx="14"/>',
+'<rect x="66" y="66" width="68" height="36" rx="8"/>',
+'<path d="M80 80L88 36H112L120 80Z"/>'][shape];
+return `<svg viewBox="0 0 200 260" aria-hidden="true"><ellipse cx="100" cy="246" rx="62" ry="5" fill="#000" opacity=".1"/>
+<g fill="#b59a68">${cap}<rect x="88" y="76" width="24" height="${top-72}"/></g>
+<g fill="${c}" opacity=".72" stroke="#8883" stroke-width="3">${body}</g>
+<rect x="76" y="150" width="48" height="44" fill="#fbfaf8"/><path d="M86 176H114" stroke="#262329" stroke-width="1"/>
+<text x="100" y="170" text-anchor="middle" fill="#262329" font-family="Italiana,Georgia,serif" font-size="14">A</text></svg>`}
+const samples=[["Rose Dusk","#c9788f"],["Citrus Veil","#d9a63c"],["Midnight Iris","#7b6dc0"],["Ocean Linen","#52a0b8"],["Amber Hour","#c0743c"],["Green Orchard","#7aa56a"],["White Tea","#d8cfae"],["Velvet Oud","#6b3f36"],["Peony Cloud","#e3a1b4"],["Cedar Rain","#6f8f86"],["Vanilla Silk","#d6b47e"],["Black Cherry","#8d2f45"],["Fig Garden","#8b7a9e"],["Sea Salt Sage","#8fb0a4"],["Golden Neroli","#e2b44f"],["Lavender Dawn","#a594cf"],["Smoked Plum","#6e4463"],["Pear Blossom","#b9c47a"],["Santal Noir","#4d4447"],["Coral Bloom","#dd826d"]]
+.map(([name,c],i)=>({id:"sample"+i,brand:"Appearance",name,size:["Eau de Parfum 50 ml","Eau de Parfum 100 ml","Eau de Toilette 100 ml","Extrait 30 ml"][i%4],price:["NT$1,280","NT$2,150","NT$1,650","NT$2,480"][i%4]+" (sample)",svg:sampleArt(i%5,c)}));
+// single perfume page
+let changed={}; // your edits to the starter perfumes
+const isSample=x=>x.id.startsWith("sample");
+async function saveProduct(x,changes){
+if(!isSample(x)){await db.doc("perfumes/"+x.id).update(changes);Object.assign(x,changes);return}
+const next={...changed,[x.id]:{...changed[x.id],...changes}};await db.doc("site/samples").set(next);changed=next;
+if(changes.soldOut===false&&outIds.has(x.id)){const ids=new Set(outIds);ids.delete(x.id);await db.doc("site/stock").set({ids:[...ids]});outIds=ids}}
+let outIds=new Set();
+const isOut=x=>x.soldOut===true||x.stock===0||outIds.has(x.id);
+let shown=[],viewing="",backTo=0,bag=[];
+function detail(x){const art=el("div",{className:"big"});
+if(x.svg)art.innerHTML=x.svg;else if(x.img)art.append(el("img",{src:(window.photoURL?photoURL(x.img):"/_blob/"+encodeURIComponent(x.img)),alt:x.name}));else art.innerHTML=bottle(x.color);
+const sold=isOut(x);let qty=1;
+const out=el("output",{textContent:"1"});
+const step=(t,d,label)=>{const b=el("button",{type:"button",textContent:t});b.setAttribute("aria-label",label);b.onclick=()=>{qty=Math.max(1,qty+d);out.textContent=qty};return b};
+const sizes=sizesOf(x);let ml=ML.find(n=>sizes[n]!=="Price to be added")||ML[0];
+const price=el("div",{className:"price"}),title=el("h1",{});
+const chips=ML.map(n=>{
+const c=el("button",{type:"button",className:"chip",textContent:n+" ml"});c.dataset.ml=n;c.onclick=()=>{ml=n;paint()};return c});
+const paint=()=>{chips.forEach(c=>c.setAttribute("aria-pressed",c.dataset.ml===ml));
+price.textContent=ml?sizes[ml]:x.price;title.textContent=[x.name,typeOf(x),ml&&ml+" ml"].filter(Boolean).join(" ")};paint();
+const line=()=>`${title.textContent}, ${price.textContent}`;
+const msg=el("pre",{hidden:true});
+const add=el("button",{type:"button",className:"wide solid",textContent:"Add to bag",disabled:sold});
+add.onclick=()=>{const key=x.id+"|"+ml,old=bag.find(i=>i.key===key);
+const n=(old?old.qty:0)+qty;
+old?old.qty=n:bag.push({key,id:x.id,ml,line:line(),qty:n});
+add.textContent="Added to bag ("+bag.reduce((t,i)=>t+i.qty,0)+")";msg.hidden=true};
+const buy=el("button",{type:"button",className:"wide",textContent:"Check out",disabled:sold});
+let ref="",last="";
+buy.onclick=()=>{const lines=bag.length?bag:[{id:x.id,ml,line:line(),qty}];
+const order=lines.map(i=>i.qty+" x "+i.line).join("\n");
+if(order!==last){last=order;ref="AP-"+lines.map(i=>codeOf(i.id)+"."+i.ml+"."+i.qty).join("_")+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
+msg.textContent="Reference number: "+ref+"\nHello! I would like to order:\n"+order+"\nName:\nDelivery address:";
+msg.hidden=false;copy.hidden=false;copy.textContent="Copy order message";showRef(ref)};
+const copy=el("button",{type:"button",className:"wide",hidden:true});
+copy.onclick=()=>{const fail=()=>{getSelection().selectAllChildren(msg);copy.textContent="Selected, now copy it"};
+navigator.clipboard?navigator.clipboard.writeText(msg.textContent).then(()=>copy.textContent="Copied. Send it to us",fail):fail()};
+$("detail").replaceChildren(
+el("div",{},el("a",{className:"goback",href:"#shop",textContent:"← Back"}),art),
+el("div",{className:"info"},el("small",{textContent:x.brand}),title,el("div",{textContent:"No reviews yet"}),
+price,
+...(sold?[el("div",{className:"row",textContent:"Out of stock"})]:[]),
+el("div",{className:"row"},el("span",{textContent:"Size "}),...chips),
+el("div",{className:"row",textContent:"Quantity"}),
+el("div",{className:"step"},step("−",-1,"Less"),out,step("+",1,"More")),
+add,buy,msg,copy,notesBox(x)))}
+function notesBox(x){const n=noteInfo(x);
+return el("div",{className:"about"},el("h3",{textContent:"Notes"}),
+el("dl",{},...stages.map((st,i)=>el("div",{},el("dt",{textContent:st[0]}),el("dd",{textContent:n.notes[i]||"To be added"})))),
+el("h3",{textContent:"Good for"}),el("p",{textContent:n.good||"To be added"}))}
+// the reference number carries the order: perfume code . ml . quantity
+const codeOf=id=>id.startsWith("sample")?"S"+id.slice(6):id.startsWith("best")?"B"+id.slice(4):id.slice(-4);
+function readRef(ref){const m=ref.trim().match(/^AP-(.+)-[a-z0-9]{4}$/i);if(!m)return"That reference number is not complete.";
+const all=[...items,...samples.map(x=>({...x,...changed[x.id]})),...P.map(bestItem)];
+return m[1].split("_").map(part=>{const[code,ml,qty]=part.split("."),x=all.find(p=>codeOf(p.id).toLowerCase()===String(code).toLowerCase());
+if(!x||!ML.includes(ml)||!(qty>0))return"Unknown item: "+part;
+return qty+" x "+[x.name,typeOf(x),ml+" ml"].filter(Boolean).join(" ")+", "+sizesOf(x)[ml]+" each"}).join("\n")}
+$("ordersBtn").onclick=async()=>{if(!owner)return;
+const input=el("input",{placeholder:"Paste the reference number"}),note=el("p",{}),board=el("div",{className:"board"});input.setAttribute("aria-label","Reference number");note.setAttribute("role","status");
+const add=el("button",{className:"btn",textContent:"Add order",disabled:true});let list=[];
+const draw=()=>board.replaceChildren(...["New order","Delivered"].map(status=>{const found=list.filter(o=>o.status===status);
+return el("section",{},el("h3",{textContent:status+" ("+found.length+")"}),...found.map(o=>{
+const move=el("button",{type:"button",className:"btn",textContent:status==="Delivered"?"Back to New order":"Mark delivered",onclick:()=>save(list.map(n=>n.ref===o.ref?{...n,status:status==="Delivered"?"New order":"Delivered"}:n))});
+const del=el("button",{type:"button",className:"remove",textContent:"Remove",onclick:()=>{if(del.dataset.sure)save(list.filter(n=>n.ref!==o.ref));else{del.dataset.sure="1";del.textContent="Click again to remove"}}});
+return el("article",{},el("b",{textContent:o.ref}),el("small",{textContent:"Added "+new Date(o.at).toLocaleDateString()}),el("pre",{textContent:o.items}),move,del)}))}));
+let busy=false;
+const save=async next=>{if(busy)return false;busy=true;note.textContent="Saving…";
+try{await db.doc("site/orders").set({list:next});list=next;draw();note.textContent="Saved";return true}
+catch{note.textContent="Could not save, try again";return false}finally{busy=false}};
+const form=el("form",{onsubmit:async e=>{e.preventDefault();const ref=input.value.trim();if(!ref)return;
+if(list.some(o=>o.ref.toLowerCase()===ref.toLowerCase())){note.textContent="That order is already on the board.";return}
+const items=readRef(ref);if(/^That|Unknown item/.test(items)){note.textContent=items;return}
+if(await save([{ref,items,at:Date.now(),status:"New order"},...list]))input.value=""}},input,add);
+const d=el("dialog",{className:"orders"});
+d.append(el("h2",{textContent:"Orders"}),form,note,board,el("button",{type:"button",className:"btn",textContent:"Back to site",onclick:()=>d.close()}));
+d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+note.textContent="Loading orders…";
+try{const s=await db.doc("site/orders").get();list=s.exists?[...s.data().list]:[];add.disabled=false;note.textContent="";draw()}
+catch{note.textContent="Could not load your orders. Go back and open Orders again."}};
+function showRef(ref){const d=el("dialog",{className:"refbox"});
+d.append(el("p",{textContent:"Your reference number"}),el("strong",{textContent:ref}),
+el("p",{},"Please send the reference number to ",el("a",{href:"mailto:segagt678@shopeemobile-external.com",textContent:"segagt678@shopeemobile-external.com"})," or message it to Facebook, ",el("a",{href:"https://fb.com/swm.winglenn",target:"_blank",rel:"noopener",textContent:"fb.com/swm.winglenn"})),
+el("button",{type:"button",className:"btn",textContent:"Close",onclick:()=>d.close()}));
+d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
+function route(){const h=location.hash.slice(1);
+const x=h.startsWith("item-")&&[...shown,...P.map(bestItem)].find(i=>"item-"+i.id===h);
+if(x){if(viewing!==h){if(!viewing)backTo=scrollY;detail(x);viewing=h;document.body.classList.add("viewing");$("detail").hidden=false;scrollTo({top:0,behavior:"instant"})}}
+else if(viewing){viewing="";document.body.classList.remove("viewing");$("detail").hidden=true;
+const t=h&&h!=="shop"&&$(h);if(t)t.scrollIntoView({behavior:"instant"});else scrollTo({top:backTo,behavior:"instant"})}}
+addEventListener("hashchange",route);
+function render(){const list=[...items,...samples.map((x,i)=>{const c=changed[x.id];
+if(c?.removed)return null;
+if(c)return {...x,...c,svg:c.img?undefined:x.svg};
+return showSamples&&i>=items.length?x:null}).filter(Boolean)];
+$("products").replaceChildren(...list.map(tile));shown=list;route()}
+render();
+function resetForm(){editing=null;$("form").reset();$("fPhoto").required=true;$("save").textContent="Post perfume";$("status").textContent=""}
+$("add").onclick=()=>{const show=$("form").hidden||!!editing;resetForm();$("form").hidden=!show};
+$("form").onsubmit=async e=>{e.preventDefault();const file=$("fPhoto").files[0],old=editing;if(!owner||(!file&&!old))return;
+const sizes=Object.fromEntries(ML.map(m=>[m,$("f"+m).value.trim()]).filter(([,v])=>v));
+if(!Object.keys(sizes).length){$("status").textContent="Add a price for at least one size.";return}
+$("save").disabled=true;$("status").textContent="Saving…";let up;
+try{if(file)up=await assets.upload(file);
+const data={brand:$("fBrand").value.trim(),name:$("fName").value.trim(),size:$("fSize").value.trim(),sizes,notes:["fTop","fHeart","fBase"].map(id=>$(id).value.trim()),good:$("fGood").value.trim(),price:Object.values(sizes)[0],stock:null,soldOut:!!old&&isOut(old)};
+if(up)data.img=up.id;
+if(old&&isSample(old)){await saveProduct(old,data);render()}
+else{await db.doc("perfumes/"+(old?old.id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6))).set({img:old?old.img:"",...data,at:old?old.at:Date.now()});
+if(old&&up)try{await assets.delete(old.img)}catch{}}
+resetForm();$("form").hidden=true}
+catch(err){$("status").textContent="Could not save: "+(err&&err.message||"please try again");if(up)try{await assets.delete(up.id)}catch{}}
+$("save").disabled=false};
+(async()=>{if(!window.claude)return;
+db=await claude.use("db");if(!db)return;
+db.doc("site/content").onSnapshot(d=>{if(d.exists&&!owner)applySite(d.data())},()=>{});
+db.doc("site/stock").onSnapshot(d=>{outIds=new Set(d.exists?d.data().ids:[]);render()},()=>{});
+db.doc("site/samples").onSnapshot(d=>{changed=d.exists?{...d.data()}:{};render()},()=>{});
+db.collection("perfumes").onSnapshot(q=>{items=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.at-a.at);render()},()=>{});
+const user=await claude.use("user");assets=await claude.use("assets");
+canEdit=!!(assets&&user&&await user.canEdit());refresh()})();
+// light / dark switch
+function setMode(m){document.documentElement.dataset.mode=m;$("mode").textContent=m==="dark"?"Light":"Dark";$("mode").setAttribute("aria-label","Switch to "+(m==="dark"?"light":"dark")+" theme")}
+let mode="light";try{mode=localStorage.getItem("mode")||"light"}catch{}setMode(mode);
+$("mode").onclick=()=>{mode=mode==="dark"?"light":"dark";setMode(mode);try{localStorage.setItem("mode",mode)}catch{}};
+// everything that can be edited in developer mode
+const texts=()=>[...document.querySelectorAll("[data-edit]")];
+let quote=["Some memories have no photograph,","only a scent."];
+function renderQuote(){const q=$("quote");
+if(owner){q.replaceChildren(el("span",{textContent:quote[0],id:"q0"})," ",el("span",{textContent:quote[1],id:"q1",className:"hi"}));
+[...q.children].forEach((n,i)=>{n.dataset.q=i;n.contentEditable="true";n.style.animation="none";n.oninput=()=>quote[i]=n.textContent});return}
+let k=0;q.replaceChildren(...quote.flatMap((part,h)=>part.split(/\s+/).filter(Boolean).flatMap(w=>{const n=el("span",{textContent:w,className:h?"hi":""});n.style.animationDelay=(k++*.18)+"s";return[n," "]})))}
+const siteData=()=>({text:Object.fromEntries(texts().map(n=>[n.dataset.edit,n.innerText.trim()])),quote:[...quote],best:P.map(p=>({...p,notes:[...p.notes]})),samples:showSamples});
+function applySite(d){if(!d)return;
+texts().forEach(n=>{const v=d.text&&d.text[n.dataset.edit];if(typeof v==="string")n.textContent=v});
+if(Array.isArray(d.quote))quote=[String(d.quote[0]??""),String(d.quote[1]??"")];
+if(Array.isArray(d.best)&&d.best.length){P.splice(0,P.length,...d.best.map(p=>({...p,notes:[...(p.notes||["","",""])],color:/^#[0-9a-f]{6}$/i.test(p.color)?p.color:"#b4607a"})));renderBest();pick(0)}
+showSamples=d.samples!==false;renderQuote();render()}
+function renderEditor(open){const redraw=()=>{renderBest();pick(0)};
+const field=(label,value,set,type="text")=>{const i=el("input",{type,value});i.oninput=()=>{set(i.value);redraw()};return el("label",{},label,i)};
+const boxes=P.map((p,n)=>{const title=el("summary",{textContent:"Best seller: "+p.name});
+const photo=el("input",{type:"file",accept:"image/png,image/jpeg,image/webp,image/gif"});
+photo.onchange=async()=>{if(!photo.files[0])return;$("barMsg").textContent="Uploading photo…";
+try{p.img=(await assets.upload(photo.files[0])).id;redraw();$("barMsg").textContent="Photo added. Save to keep it."}catch(err){$("barMsg").textContent="Upload failed: "+(err&&err.message||"try again")}};
+const del=el("button",{type:"button",className:"remove",textContent:"Remove this best seller",disabled:P.length<2});
+const stockBtn=el("button",{type:"button",className:"stockbtn",textContent:p.soldOut?"Mark in stock":"Mark out of stock"});
+stockBtn.onclick=()=>{p.soldOut=!p.soldOut;redraw();renderEditor(n)};
+del.onclick=()=>{P.splice(n,1);redraw();renderEditor()};
+return el("details",{open:n===open},title,el("div",{className:"fields"},
+field("Name",p.name,v=>{p.name=v;title.textContent="Best seller: "+v}),field("Style",p.mood,v=>p.mood=v),field("Price",p.price,v=>p.price=v),
+field("Top notes",p.notes[0],v=>p.notes[0]=v),field("Heart notes",p.notes[1],v=>p.notes[1]=v),field("Base notes",p.notes[2],v=>p.notes[2]=v),
+field("Good for",p.good,v=>p.good=v),...ML.map(m=>field(m+" ml price",p.sizes?.[m]||"",v=>p.sizes={...p.sizes,[m]:v.trim()})),field("Colour",p.color,v=>p.color=v,"color"),el("label",{},"Photo",photo)),stockBtn,del)});
+const more=el("button",{type:"button",className:"btn",textContent:"+ Add best seller"});
+more.onclick=()=>{P.push({name:"New perfume",mood:"Style",good:"when to wear it",price:"Price",color:"#b4607a",notes:["Top","Heart","Base"]});redraw();renderEditor(P.length-1)};
+const box=el("input",{type:"checkbox",checked:showSamples});box.onchange=()=>{showSamples=box.checked;render()};
+$("editor").replaceChildren(...boxes,more,el("label",{className:"check"},box,"Show sample perfumes in the Shop"))}
+let before=null;
+function leave(){dev=false;refresh()}
+$("saveExit").onclick=async()=>{$("saveExit").disabled=true;$("barMsg").textContent="Saving…";
+try{await db.doc("site/content").set(siteData());$("barMsg").textContent="Developer mode: tap dashed text to edit";leave()}
+catch(err){$("barMsg").textContent="Could not save: "+(err&&err.message||"please try again")}
+$("saveExit").disabled=false};
+$("discard").onclick=()=>{$("barMsg").textContent="Developer mode: tap dashed text to edit";applySite(before);leave()};
+document.querySelector("nav").addEventListener("click",e=>{if(owner&&e.target.closest("[data-edit]"))e.preventDefault()});
+renderQuote();
+// developer mode: shows the editing tools after the password
+const DEV_HASH="9021f59e7a7ff1e9bbbccfbc0f1933ac228dc65adf2bb07d422fa99c35e08b4e";
+function refresh(){owner=dev&&canEdit;$("tools").hidden=!owner;if(!owner){$("form").hidden=true;resetForm()}
+document.body.classList.toggle("editing",owner);$("bar").hidden=!owner;$("editor").hidden=!owner;$("devBtn").hidden=owner;
+texts().forEach(n=>{if(owner){try{n.contentEditable="plaintext-only"}catch{n.contentEditable="true"}}else n.removeAttribute("contenteditable")});
+renderQuote();if(owner)renderEditor();
+$("devBtn").textContent=dev?"Exit developer mode":"Developer mode";
+$("devMsg").textContent=dev&&!canEdit?"Password accepted, but a GitHub token with write access is needed.":"";render()}
+$("devBtn").onclick=()=>{if(dev){dev=false;refresh();return}
+$("devForm").hidden=!$("devForm").hidden;$("devMsg").textContent="";if(!$("devForm").hidden)$("devPass").focus()};
+$("devForm").onsubmit=async e=>{e.preventDefault();
+const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode($("devPass").value));
+const hex=[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("");$("devPass").value="";
+if(hex!==DEV_HASH){$("devMsg").textContent="Wrong password. Try again.";return}
+$("devForm").hidden=true;
+if(window.ghLogin){canEdit=await ghLogin();if(!canEdit){$("devMsg").textContent="GitHub token not accepted.";return}}
+if(canEdit){$("devMsg").textContent="Loading…";try{const d=await db.doc("site/content").get();if(d.exists)applySite(d.data())}catch{$("devMsg").textContent="Could not load your saved site. Try again.";return}before=siteData()}
+dev=true;refresh()};
+</script>
+
+</body></html>

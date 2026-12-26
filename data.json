@@ -1,0 +1,112 @@
+{
+ "site/content": {
+  "best": [
+   {
+    "name": "Rose Dusk",
+    "color": "#b4607a",
+    "good": "romantic evenings and special dates",
+    "mood": "Soft floral",
+    "notes": [
+     "Pink pepper, lychee",
+     "Damask rose, peony",
+     "White musk, amber"
+    ],
+    "price": "Price to be added"
+   },
+   {
+    "name": "Citrus Veil",
+    "color": "#c08a1e",
+    "good": "warm days, daily wear, the office",
+    "mood": "Bright and fresh",
+    "notes": [
+     "Bergamot, yuzu",
+     "Neroli, green tea",
+     "Cedar, light musk"
+    ],
+    "price": "Price to be added"
+   },
+   {
+    "name": "Midnight Iris",
+    "color": "#6a5fae",
+    "good": "cool evenings, winter, formal events",
+    "mood": "Deep and powdery",
+    "notes": [
+     "Plum, cardamom",
+     "Iris, violet",
+     "Sandalwood, vanilla"
+    ],
+    "price": "Price to be added"
+   },
+   {
+    "name": "Ocean Linen",
+    "color": "#3f8fa8",
+    "good": "summer, the beach, fresh everyday wear",
+    "mood": "Clean and airy",
+    "notes": [
+     "Sea salt, lemon",
+     "Lily, sage",
+     "Driftwood, white musk"
+    ],
+    "price": "Price to be added"
+   },
+   {
+    "name": "Amber Hour",
+    "color": "#b5652f",
+    "good": "cool weather, dinners, cozy nights",
+    "mood": "Warm and sweet",
+    "notes": [
+     "Orange, cinnamon",
+     "Honey, jasmine",
+     "Amber, tonka bean"
+    ],
+    "price": "Price to be added"
+   },
+   {
+    "name": "Green Orchard",
+    "color": "#5f8f55",
+    "good": "spring and autumn walks, casual outings",
+    "mood": "Crisp and fruity",
+    "notes": [
+     "Green apple, pear",
+     "Fig leaf, freesia",
+     "Vetiver, soft woods"
+    ],
+    "price": "Price to be added"
+   }
+  ],
+  "quote": [
+   "Some memories have no photograph,",
+   "only a scent."
+  ],
+  "samples": true,
+  "text": {
+   "brand": "APPEARANCE",
+   "footer": "Appearance Parfums · Sample brand and products for preview",
+   "h1": "Best seller",
+   "h2": "Shop",
+   "h3": "Our story",
+   "h4": "Order yours",
+   "nav1": "Best seller",
+   "nav2": "Shop",
+   "nav3": "Story",
+   "nav4": "Order",
+   "order": "Choose a scent above, copy the message and send it to us on your favorite chat app.\n\nAdd your Instagram, Facebook or phone number here.",
+   "story": "Every bottle begins with a moment worth keeping: a garden after rain, a warm evening, clean linen in the sun. We blend each scent to bring that moment back."
+  }
+ },
+ "site/samples": {
+  "sample1": {
+   "brand": "Appearance",
+   "name": "Citrus Veil",
+   "price": "6",
+   "size": "Eau de Parfum",
+   "sizes": {
+    "10": "6",
+    "100": "NT$2,150 (sample)",
+    "50": "9"
+   },
+   "soldOut": false,
+   "stock": null
+  }
+ }
+}
