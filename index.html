@@ -164,6 +164,7 @@ body.editing{padding-bottom:90px}
 .board dl>div{display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
 .board dt{color:var(--soft)}
 .board dd{margin:0;white-space:pre-line}
+.refbox pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .checkout{text-align:left}
 .checkout h3{font-size:1.7rem;margin-bottom:12px}
 .checkout label{display:block;margin-bottom:12px}
@@ -386,8 +387,9 @@ buy.onclick=()=>{const chosen={id:x.id,ml,qty,line:line()};
 askDetails(who=>{const order=chosen.qty+" x "+chosen.line;
 const details="\nName: "+who.name+"\nDelivery address: "+who.address+"\nPayment method: "+who.pay;
 if(order+details!==last){last=order+details;ref="AP-"+codeOf(chosen.id)+"."+chosen.ml+"."+chosen.qty+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
-msg.textContent="Reference number: "+ref+"\nHello! I would like to order:\n"+order+details;
-msg.hidden=false;copy.hidden=false;copy.textContent="Copy order message";showRef(ref,msg.textContent)})};
+const full=ref+"~"+pack(who);
+msg.textContent="Reference number: "+full+"\nHello! I would like to order:\n"+order+details;
+msg.hidden=false;copy.hidden=false;copy.textContent="Copy order message";showRef(ref,full)})};
 const copy=el("button",{type:"button",className:"wide",hidden:true});
 copy.onclick=()=>{const fail=()=>{getSelection().selectAllChildren(msg);copy.textContent="Selected, now copy it"};
 navigator.clipboard?navigator.clipboard.writeText(msg.textContent).then(()=>copy.textContent="Copied. Send it to us",fail):fail()};
@@ -412,7 +414,7 @@ return m[1].split("_").map(part=>{const[code,ml,qty]=part.split("."),x=all.find(
 if(!x||!ML.includes(ml)||!(qty>0))return"Unknown item: "+part;
 return qty+" x "+[x.name,typeOf(x),ml+" ml"].filter(Boolean).join(" ")+", "+sizesOf(x)[ml]+" each"}).join("\n")}
 $("ordersBtn").onclick=async()=>{if(!owner)return;
-const input=el("textarea",{rows:6,placeholder:"Paste the buyer's whole order message (or just the reference number)"}),note=el("p",{}),board=el("div",{className:"board"});input.setAttribute("aria-label","Order message or reference number");note.setAttribute("role","status");
+const input=el("textarea",{rows:6,placeholder:"Paste the reference number"}),note=el("p",{}),board=el("div",{className:"board"});input.setAttribute("aria-label","Order message or reference number");note.setAttribute("role","status");
 const add=el("button",{className:"btn",textContent:"Add order",disabled:true});let list=[],buyers={};try{buyers=JSON.parse(localStorage.getItem("buyers")||"{}")}catch{}
 const keep=()=>{try{localStorage.setItem("buyers",JSON.stringify(buyers));return true}catch{return false}};
 const rows=(o,who)=>el("dl",{},...[["Name",who?.name],["Address",who?.address],["Payment",who?.pay],["Order",o.items],["Added",new Date(o.at).toLocaleDateString()]]
@@ -430,7 +432,10 @@ const form=el("form",{onsubmit:async e=>{e.preventDefault();const text=input.val
 const ref=(text.match(/AP-\S+-[a-z0-9]{4}\b/i)||[])[0];
 if(!ref){note.textContent="No complete reference number found.";return}
 const field=re=>(text.match(re)?.[1]||"").trim();
-const who={name:field(/^Name:(.*)$/m),address:field(/Delivery address:([\s\S]*?)(?=\nPayment method:|$)/),pay:field(/^Payment method:(.*)$/m)};
+const code=text.slice(text.indexOf(ref)+ref.length).match(/^~([\w-]*)/);
+const packed=code&&unpack(code[1]);
+if(code&&!packed){note.textContent="That reference number is cut off. Copy all of it and try again.";return}
+const who=packed||{name:field(/^Name:(.*)$/m),address:field(/Delivery address:([\s\S]*?)(?=\nPayment method:|$)/),pay:field(/^Payment method:(.*)$/m)};
 const key=ref.toUpperCase(),has=who.name||who.address||who.pay;
 const old=list.find(o=>o.ref.toUpperCase()===key);
 if(old&&!has){note.textContent="That order is already on the board.";return}
@@ -446,6 +451,9 @@ d.onclose=()=>d.remove();document.body.append(d);d.showModal();
 note.textContent="Loading orders…";
 try{const s=await db.doc("site/orders").get();list=s.exists?[...s.data().list]:[];add.disabled=false;note.textContent="";draw()}
 catch{note.textContent="Could not load your orders. Go back and open Orders again."}};
+// the copied reference number is the short number, "~", then the buyer's details as a code
+const pack=w=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify([w.name,w.address,w.pay])))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unpack=c=>{try{const[name,address,pay]=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Uint8Array.from(atob(c.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0))));return{name,address,pay}}catch{return null}};
 // fill-up form shown before the reference number
 function askDetails(done){const d=el("dialog",{className:"refbox checkout"});
 const name=el("input",{name:"name",value:buyer.name,required:true,maxLength:80,autocomplete:"name"});
@@ -462,12 +470,12 @@ if(!who.name){name.value="";form.reportValidity();return}
 if(!who.address){address.value="";form.reportValidity();return}
 buyer=who;d.close();done(who)};
 d.append(form);d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
-function showRef(ref,message){const d=el("dialog",{className:"refbox"});
-d.append(el("p",{textContent:"Your reference number"}),el("strong",{textContent:ref}),
-el("p",{},"Please copy your order details and send them to ",el("a",{href:"mailto:segagt678@shopeemobile-external.com",textContent:"segagt678@shopeemobile-external.com"})," or message them on Facebook, ",el("a",{href:"https://fb.com/swm.winglenn",target:"_blank",rel:"noopener",textContent:"fb.com/swm.winglenn"})),
-el("button",{type:"button",className:"wide solid",textContent:"Copy order details",onclick:e=>{const b=e.target;
-const fail=()=>{const t=el("pre",{textContent:message});b.before(t);getSelection().selectAllChildren(t);b.textContent="Selected, now copy it"};
-navigator.clipboard?navigator.clipboard.writeText(message).then(()=>b.textContent="Copied",fail):fail()}}),
+function showRef(ref,full){const d=el("dialog",{className:"refbox"});
+d.append(el("p",{textContent:"Your reference number"}),el("strong",{textContent:ref,style:"user-select:none"}),
+el("p",{},"Tap Copy reference number, then send it to ",el("a",{href:"mailto:segagt678@shopeemobile-external.com",textContent:"segagt678@shopeemobile-external.com"})," or message them on Facebook, ",el("a",{href:"https://fb.com/swm.winglenn",target:"_blank",rel:"noopener",textContent:"fb.com/swm.winglenn"})),
+el("button",{type:"button",className:"wide solid",textContent:"Copy reference number",onclick:e=>{const b=e.target;
+const fail=()=>{const t=el("pre",{textContent:full});b.before(t);getSelection().selectAllChildren(t);b.textContent="Selected, now copy it"};
+navigator.clipboard?navigator.clipboard.writeText(full).then(()=>b.textContent="Copied",fail):fail()}}),
 el("button",{type:"button",className:"btn",textContent:"Close",onclick:()=>d.close()}));
 d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
 function route(){const h=location.hash.slice(1);
