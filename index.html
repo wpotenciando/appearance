@@ -429,7 +429,7 @@ const save=async next=>{if(busy)return false;busy=true;note.textContent="Savingâ
 try{await db.doc("site/orders").set({list:next});list=next;draw();note.textContent="Saved";return true}
 catch{note.textContent="Could not save, try again";return false}finally{busy=false}};
 const form=el("form",{onsubmit:async e=>{e.preventDefault();const text=input.value.replace(/\r/g,"").trim();if(!text)return;
-const ref=(text.match(/AP-\S+-[a-z0-9]{4}\b/i)||[])[0];
+const ref=(text.match(/AP-[^\s~]+-[a-z0-9]{4}\b/i)||[])[0];
 if(!ref){note.textContent="No complete reference number found.";return}
 const field=re=>(text.match(re)?.[1]||"").trim();
 const code=text.slice(text.indexOf(ref)+ref.length).match(/^~([\w-]*)/);
