@@ -140,7 +140,7 @@
    "stock": null
   },
   "sample4": {
-   "soldOut": false,
+   "soldOut": true,
    "stock": null
   },
   "sample10": {
