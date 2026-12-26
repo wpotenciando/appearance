@@ -170,6 +170,9 @@
   },
   "sample11": {
    "soldOut": true
+  },
+  "sample9": {
+   "soldOut": true
   }
  },
  "site/orders": {
