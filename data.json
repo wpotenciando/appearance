@@ -102,11 +102,31 @@
    "size": "Eau de Parfum",
    "sizes": {
     "10": "6",
-    "100": "NT$2,150 (sample)",
-    "50": "9"
+    "50": "9",
+    "100": "NT$2,150 (sample)"
    },
    "soldOut": false,
    "stock": null
+  },
+  "sample0": {
+   "brand": "Appearance",
+   "name": "Hawas Ice",
+   "size": "Eau de Parfum",
+   "sizes": {
+    "10": "Price to be added",
+    "50": "NT$1,280 (sample)",
+    "100": "Price to be added"
+   },
+   "notes": [
+    "Pink pepper, lychee",
+    "Damask rose, peony",
+    "White musk, amber"
+   ],
+   "good": "romantic evenings and special dates",
+   "price": "Price to be added",
+   "stock": null,
+   "soldOut": false,
+   "img": "my4h8d4v.png"
   }
  }
 }
