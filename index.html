@@ -78,7 +78,7 @@ section{padding-block:70px;border-top:1px solid var(--line)}
 pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;font:300 1rem/1.7 var(--body);margin:0 0 16px}
 footer{padding-block:36px;color:var(--soft);font-size:.85rem;text-align:center}
 .card{padding:0;perspective:1200px}
-.inner{position:relative;min-height:520px;transition:transform .9s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.inner{position:relative;min-height:570px;transition:transform .9s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
 .card.flipped .inner{transform:rotateY(180deg)}
 .front,.back{position:absolute;inset:0;padding:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px}
 .back{transform:rotateY(180deg);align-items:stretch;text-align:left;background:var(--card);border:1px solid var(--c);}
@@ -124,10 +124,12 @@ body.viewing .quote,body.viewing #collection,body.viewing #shop,body.viewing #st
 [data-edit]{white-space:pre-line}
 body.editing [data-edit]{outline:1px dashed var(--scent);outline-offset:3px;cursor:text}
 body.editing{padding-bottom:90px}
-.card img{display:block;width:62%;height:250px;object-fit:contain;margin:14px auto 20px}
+.card img{display:block;width:100%;height:300px;object-fit:contain;margin:0 auto 14px}
 .editor{margin-top:32px;display:grid;gap:10px}
 .editor details{border:1px solid var(--line);border-radius:8px;padding:10px 16px;background:var(--card)}
 .editor summary{cursor:pointer}
+.grip{font:inherit;font-size:1.3rem;color:var(--soft);background:none;border:0;cursor:grab;touch-action:none;min-width:40px;min-height:40px;margin-right:6px;vertical-align:middle}
+.editor details.dragging{border-color:var(--scent);box-shadow:0 0 0 1px var(--scent)}
 .editor .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;padding-block:12px}
 .editor label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;min-width:0}
 .editor select{font:inherit;font-size:16px;width:100%;padding:8px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px}
@@ -311,7 +313,7 @@ function sizesOf(x){const own=(String(x.size||"").match(/(\d+)\s*ml/i)||[])[1],s
 return Object.fromEntries(ML.map(n=>[n,x.sizes?.[n]||(!set&&own===n?x.price:"Price to be added")]))}
 const typeOf=x=>String(x.size||"").replace(/\s*\d+\s*ml/i,"").trim();
 const mlText=()=>ML.join(" / ")+" ml";
-const fromPrice=x=>{const v=ML.map(n=>x.sizes?.[n]).filter(Boolean);return v.length>1?"From "+v[0]:v[0]||x.price};
+const fromPrice=x=>{const v=ML.map(n=>x.sizes?.[n]).filter(v=>v&&v!=="Price to be added");return v.length>1?"From "+v[0]:v[0]||x.price};
 let cur=0;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const card=i=>{const p=P[i];const art=p.img?`<img src="${esc(window.photoURL?photoURL(p.img):'/_blob/'+encodeURIComponent(p.img))}" alt="${esc(p.name)}">`:p.svg||bottle(esc(p.color));
@@ -593,6 +595,21 @@ return el("details",{open:n===open},title,el("div",{className:"fields"},
 field("Name",p.name,v=>{p.name=v;title.textContent="Best seller: "+v}),field("Style",p.mood,v=>p.mood=v),field("Price",p.price,v=>p.price=v),
 field("Top notes",p.notes[0],v=>p.notes[0]=v),field("Heart notes",p.notes[1],v=>p.notes[1]=v),field("Base notes",p.notes[2],v=>p.notes[2]=v),
 field("Good for",p.good,v=>p.good=v),...ML.map(m=>field(m+" ml price",p.sizes?.[m]||"",v=>p.sizes={...p.sizes,[m]:v.trim()})),field("Colour",p.color,v=>p.color=v,"color"),el("label",{},"Photo",photo)),stockBtn,del)});
+// drag the handle (or focus it and use the arrow keys) to change the order
+const reorder=(order,focus)=>{P.splice(0,P.length,...order.map(i=>P[i]));redraw();renderEditor();$("barMsg").textContent="Not published yet. Press Save.";
+if(focus>=0)$("editor").querySelectorAll(".grip")[focus].focus()};
+boxes.forEach((box,n)=>{box.dataset.n=n;const grip=el("button",{type:"button",className:"grip",textContent:"⠿"});grip.setAttribute("aria-label","Move "+P[n].name);
+box.querySelector("summary").prepend(grip);grip.onclick=e=>e.preventDefault();
+grip.onkeydown=e=>{const to=n+(e.key==="ArrowUp"?-1:e.key==="ArrowDown"?1:0);if(to===n)return;e.preventDefault();if(to<0||to>=P.length)return;
+const order=P.map((_,i)=>i);[order[n],order[to]]=[order[to],order[n]];reorder(order,to)};
+grip.onpointerdown=e=>{if(e.button)return;e.preventDefault();box.classList.add("dragging");
+const list=()=>[...$("editor").querySelectorAll("details")];
+const move=ev=>{const others=list().filter(d=>d!==box),next=others.find(d=>{const r=d.getBoundingClientRect();return ev.clientY<r.top+r.height/2});
+if(next){if(box.nextElementSibling!==next)next.before(box)}else if(others.at(-1).nextElementSibling!==box)others.at(-1).after(box);
+if(ev.clientY<60)scrollBy(0,-12);else if(ev.clientY>innerHeight-200)scrollBy(0,12)};
+const end=()=>{removeEventListener("pointermove",move);removeEventListener("pointerup",end);removeEventListener("pointercancel",end);box.classList.remove("dragging");
+const order=list().map(d=>+d.dataset.n);if(order.some((v,i)=>v!==i))reorder(order,-1)};
+if(P.length>1){addEventListener("pointermove",move);addEventListener("pointerup",end);addEventListener("pointercancel",end)}else box.classList.remove("dragging")}});
 const more=el("button",{type:"button",className:"btn",textContent:"+ Add best seller"});
 more.onclick=()=>{P.push({name:"New perfume",mood:"Style",good:"when to wear it",price:"Price",color:"#b4607a",notes:["Top","Heart","Base"]});redraw();renderEditor(P.length-1)};
 const box=el("input",{type:"checkbox",checked:showSamples});box.onchange=()=>{showSamples=box.checked;render()};
