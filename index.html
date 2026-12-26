@@ -160,6 +160,12 @@ body.editing{padding-bottom:90px}
 .orders{width:100%;height:100%;max-width:100%;max-height:100%;margin:0;border:0;padding:40px max(16px,calc(50% - 420px));background:var(--bg);color:var(--fg)}
 .orders form{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
 .orders input{font:inherit;width:100%;padding:10px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:4px}
+.checkout{text-align:left}
+.checkout h3{font-size:1.7rem;margin-bottom:12px}
+.checkout label{display:block;margin-bottom:12px}
+.checkout input:not([type=radio]),.checkout textarea{display:block;width:100%;font:inherit;padding:8px 10px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.checkout fieldset{border:1px solid var(--line);border-radius:4px;margin:0 0 16px;display:flex;gap:24px}
+.checkout fieldset label{margin:4px 0}
 </style>
 
 <div class="wrap">
@@ -356,7 +362,7 @@ const next={...changed,[x.id]:{...changed[x.id],...changes}};await db.doc("site/
 if(changes.soldOut===false&&outIds.has(x.id)){const ids=new Set(outIds);ids.delete(x.id);await db.doc("site/stock").set({ids:[...ids]});outIds=ids}}
 let outIds=new Set();
 const isOut=x=>x.soldOut===true||x.stock===0||outIds.has(x.id);
-let shown=[],viewing="",backTo=0,bag=[];
+let shown=[],viewing="",backTo=0,buyer={name:"",address:"",pay:""};
 function detail(x){const art=el("div",{className:"big"});
 if(x.svg)art.innerHTML=x.svg;else if(x.img)art.append(el("img",{src:(window.photoURL?photoURL(x.img):"/_blob/"+encodeURIComponent(x.img)),alt:x.name}));else art.innerHTML=bottle(x.color);
 const sold=isOut(x);let qty=1;
@@ -370,18 +376,14 @@ const paint=()=>{chips.forEach(c=>c.setAttribute("aria-pressed",c.dataset.ml===m
 price.textContent=ml?sizes[ml]:x.price;title.textContent=[x.name,typeOf(x),ml&&ml+" ml"].filter(Boolean).join(" ")};paint();
 const line=()=>`${title.textContent}, ${price.textContent}`;
 const msg=el("pre",{hidden:true});
-const add=el("button",{type:"button",className:"wide solid",textContent:"Add to bag",disabled:sold});
-add.onclick=()=>{const key=x.id+"|"+ml,old=bag.find(i=>i.key===key);
-const n=(old?old.qty:0)+qty;
-old?old.qty=n:bag.push({key,id:x.id,ml,line:line(),qty:n});
-add.textContent="Added to bag ("+bag.reduce((t,i)=>t+i.qty,0)+")";msg.hidden=true};
-const buy=el("button",{type:"button",className:"wide",textContent:"Check out",disabled:sold});
+const buy=el("button",{type:"button",className:"wide solid",textContent:"Check out",disabled:sold});
 let ref="",last="";
-buy.onclick=()=>{const lines=bag.length?bag:[{id:x.id,ml,line:line(),qty}];
-const order=lines.map(i=>i.qty+" x "+i.line).join("\n");
-if(order!==last){last=order;ref="AP-"+lines.map(i=>codeOf(i.id)+"."+i.ml+"."+i.qty).join("_")+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
-msg.textContent="Reference number: "+ref+"\nHello! I would like to order:\n"+order+"\nName:\nDelivery address:";
-msg.hidden=false;copy.hidden=false;copy.textContent="Copy order message";showRef(ref)};
+buy.onclick=()=>{const chosen={id:x.id,ml,qty,line:line()};
+askDetails(who=>{const order=chosen.qty+" x "+chosen.line;
+const details="\nName: "+who.name+"\nDelivery address: "+who.address+"\nPayment method: "+who.pay;
+if(order+details!==last){last=order+details;ref="AP-"+codeOf(chosen.id)+"."+chosen.ml+"."+chosen.qty+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
+msg.textContent="Reference number: "+ref+"\nHello! I would like to order:\n"+order+details;
+msg.hidden=false;copy.hidden=false;copy.textContent="Copy order message";showRef(ref,msg.textContent)})};
 const copy=el("button",{type:"button",className:"wide",hidden:true});
 copy.onclick=()=>{const fail=()=>{getSelection().selectAllChildren(msg);copy.textContent="Selected, now copy it"};
 navigator.clipboard?navigator.clipboard.writeText(msg.textContent).then(()=>copy.textContent="Copied. Send it to us",fail):fail()};
@@ -393,7 +395,7 @@ price,
 el("div",{className:"row"},el("span",{textContent:"Size "}),...chips),
 el("div",{className:"row",textContent:"Quantity"}),
 el("div",{className:"step"},step("−",-1,"Less"),out,step("+",1,"More")),
-add,buy,msg,copy,notesBox(x)))}
+buy,msg,copy,notesBox(x)))}
 function notesBox(x){const n=noteInfo(x);
 return el("div",{className:"about"},el("h3",{textContent:"Notes"}),
 el("dl",{},...stages.map((st,i)=>el("div",{},el("dt",{textContent:st[0]}),el("dd",{textContent:n.notes[i]||"To be added"})))),
@@ -427,9 +429,28 @@ d.onclose=()=>d.remove();document.body.append(d);d.showModal();
 note.textContent="Loading orders…";
 try{const s=await db.doc("site/orders").get();list=s.exists?[...s.data().list]:[];add.disabled=false;note.textContent="";draw()}
 catch{note.textContent="Could not load your orders. Go back and open Orders again."}};
-function showRef(ref){const d=el("dialog",{className:"refbox"});
+// fill-up form shown before the reference number
+function askDetails(done){const d=el("dialog",{className:"refbox checkout"});
+const name=el("input",{name:"name",value:buyer.name,required:true,maxLength:80,autocomplete:"name"});
+const address=el("textarea",{name:"address",value:buyer.address,required:true,maxLength:300,rows:3,autocomplete:"street-address"});
+const pays=["MariBank","Cash"].map(v=>el("label",{},el("input",{type:"radio",name:"pay",value:v,required:true,checked:buyer.pay===v})," "+v));
+const form=el("form",{},el("h3",{textContent:"Your details"}),
+el("label",{},"Name",name),el("label",{},"Address",address),
+el("fieldset",{},el("legend",{textContent:"Payment method"}),...pays),
+el("button",{className:"wide solid",textContent:"Place order"}),
+el("button",{type:"button",className:"wide",textContent:"Cancel",onclick:()=>d.close()}));
+form.onsubmit=e=>{e.preventDefault();
+const who={name:name.value.trim(),address:address.value.trim(),pay:new FormData(form).get("pay")};
+if(!who.name){name.value="";form.reportValidity();return}
+if(!who.address){address.value="";form.reportValidity();return}
+buyer=who;d.close();done(who)};
+d.append(form);d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
+function showRef(ref,message){const d=el("dialog",{className:"refbox"});
 d.append(el("p",{textContent:"Your reference number"}),el("strong",{textContent:ref}),
-el("p",{},"Please send the reference number to ",el("a",{href:"mailto:segagt678@shopeemobile-external.com",textContent:"segagt678@shopeemobile-external.com"})," or message it to Facebook, ",el("a",{href:"https://fb.com/swm.winglenn",target:"_blank",rel:"noopener",textContent:"fb.com/swm.winglenn"})),
+el("p",{},"Please copy your order details and send them to ",el("a",{href:"mailto:segagt678@shopeemobile-external.com",textContent:"segagt678@shopeemobile-external.com"})," or message them on Facebook, ",el("a",{href:"https://fb.com/swm.winglenn",target:"_blank",rel:"noopener",textContent:"fb.com/swm.winglenn"})),
+el("button",{type:"button",className:"wide solid",textContent:"Copy order details",onclick:e=>{const b=e.target;
+const fail=()=>{const t=el("pre",{textContent:message});b.before(t);getSelection().selectAllChildren(t);b.textContent="Selected, now copy it"};
+navigator.clipboard?navigator.clipboard.writeText(message).then(()=>b.textContent="Copied",fail):fail()}}),
 el("button",{type:"button",className:"btn",textContent:"Close",onclick:()=>d.close()}));
 d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
 function route(){const h=location.hash.slice(1);
