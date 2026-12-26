@@ -180,11 +180,11 @@
    "soldOut": true
   },
   "sample7": {
-   "soldOut": true
-  },
-  "sample5": {
    "soldOut": false,
    "stock": null
+  },
+  "sample5": {
+   "soldOut": true
   }
  },
  "site/orders": {
