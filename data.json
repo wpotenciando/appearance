@@ -151,6 +151,9 @@
   },
   "sample19": {
    "soldOut": true
+  },
+  "sample18": {
+   "soldOut": true
   }
  },
  "site/orders": {
