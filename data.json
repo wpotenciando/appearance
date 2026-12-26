@@ -185,7 +185,7 @@
    "stock": null
   },
   "sample5": {
-   "soldOut": false,
+   "soldOut": true,
    "stock": null
   }
  },
