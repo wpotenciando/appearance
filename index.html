@@ -130,6 +130,7 @@ body.editing{padding-bottom:90px}
 .editor summary{cursor:pointer}
 .editor .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;padding-block:12px}
 .editor label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;min-width:0}
+.editor select{font:inherit;font-size:16px;width:100%;padding:8px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px}
 .editor input{font:inherit;width:100%;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 10px}
 .editor input[type=checkbox]{width:auto}
 .editor .check{flex-direction:row;align-items:center;gap:8px}
@@ -292,6 +293,7 @@ const P=[
 {name:"Ocean Linen",good:"summer, the beach, fresh everyday wear",mood:"Clean and airy",color:"#3f8fa8",price:"Price to be added",notes:["Sea salt, lemon","Lily, sage","Driftwood, white musk"]},
 {name:"Amber Hour",good:"cool weather, dinners, cozy nights",mood:"Warm and sweet",color:"#b5652f",price:"Price to be added",notes:["Orange, cinnamon","Honey, jasmine","Amber, tonka bean"]},
 {name:"Green Orchard",good:"spring and autumn walks, casual outings",mood:"Crisp and fruity",color:"#5f8f55",price:"Price to be added",notes:["Green apple, pear","Fig leaf, freesia","Vetiver, soft woods"]}];
+const BUILTIN=P.map(p=>({...p}));
 const stages=[["Top notes","The first 15 minutes"],["Heart notes","The next few hours"],["Base notes","What lingers"]];
 let uid=0;
 function bottle(c){const id="b"+uid++;return `<svg viewBox="0 0 200 280" aria-hidden="true">
@@ -312,15 +314,15 @@ const mlText=()=>ML.join(" / ")+" ml";
 const fromPrice=x=>{const v=ML.map(n=>x.sizes?.[n]).filter(Boolean);return v.length>1?"From "+v[0]:v[0]||x.price};
 let cur=0;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const card=i=>{const p=P[i];const art=p.img?`<img src="${esc(window.photoURL?photoURL(p.img):'/_blob/'+encodeURIComponent(p.img))}" alt="${esc(p.name)}">`:bottle(esc(p.color));
+const card=i=>{const p=P[i];const art=p.img?`<img src="${esc(window.photoURL?photoURL(p.img):'/_blob/'+encodeURIComponent(p.img))}" alt="${esc(p.name)}">`:p.svg||bottle(esc(p.color));
 return `<div class="inner"><div class="front"><div class="${p.soldOut?"out-art":""}" style="width:100%">${art}</div><h3>${esc(p.name)}</h3><small>${esc(p.mood)} · ${mlText()}<br>${esc(fromPrice(p))}</small>${p.soldOut?"<em>Out of stock</em>":""}<span class="hint">Click for the notes</span><button type="button" class="btn buy">Check out</button></div><div class="back"><h3>${esc(p.name)}</h3><dl>${stages.map((st,j)=>`<div><dt>${st[0]}</dt><dd>${esc(p.notes[j])}</dd></div>`).join("")}</dl><p><b>Good for:</b> ${esc(p.good)}</p><button type="button" class="btn buy">Check out</button></div></div>`};
 // a best seller as a product; its id follows the name, so reordering cards keeps old reference numbers right
-function bestItem(p){let h=0;for(const c of p.name)h=(h*31+c.charCodeAt(0))>>>0;
+function bestItem(p){const x=p.from&&linked(p);if(x)return x;let h=0;for(const c of p.name)h=(h*31+c.charCodeAt(0))>>>0;
 return {id:"best"+h.toString(36),brand:"Appearance",name:p.name,size:"",price:p.price,sizes:p.sizes,color:p.color,img:p.img,soldOut:p.soldOut,notes:p.notes,good:p.good}}
 // a product's own notes, else those of the best seller with the same name
-function noteInfo(x){const b=P.find(p=>p.name===x.name);
+function noteInfo(x){const b=P.find(p=>p.name===x.name)||BUILTIN.find(p=>p.name===x.name);
 return {notes:[0,1,2].map(i=>x.notes?.[i]??b?.notes[i]??""),good:x.good??b?.good??""}}
-function renderBest(){$("cards").innerHTML=P.map((p,i)=>`<div class="card" role="button" tabindex="0" aria-pressed="false" style="--c:${esc(p.color)}" data-i="${i}">${card(i)}</div>`).join("")}
+function renderBest(){$("cards").innerHTML=P.map((p,i)=>p.gone?"":`<div class="card" role="button" tabindex="0" aria-pressed="false" style="--c:${esc(p.color)}" data-i="${i}">${card(i)}</div>`).join("")}
 renderBest();
 function pick(i){cur=i;const p=P[i];
 document.documentElement.style.setProperty("--scent",p.color);
@@ -338,7 +340,7 @@ const fail=()=>{getSelection().selectAllChildren($("msg"));$("copy").textContent
 navigator.clipboard?navigator.clipboard.writeText($("msg").textContent).then(done,fail):fail()};
 pick(0);
 const row=$("cards");
-function slide(dir){const step=row.firstElementChild.offsetWidth+18,max=row.scrollWidth-row.clientWidth;
+function slide(dir){if(!row.firstElementChild)return;const step=row.firstElementChild.offsetWidth+18,max=row.scrollWidth-row.clientWidth;
 let to=row.scrollLeft+dir*step;
 if(dir>0&&row.scrollLeft>=max-5)to=0;
 if(dir<0&&row.scrollLeft<=5)to=max;
@@ -395,7 +397,15 @@ return `<svg viewBox="0 0 200 260" aria-hidden="true"><ellipse cx="100" cy="246"
 <rect x="76" y="150" width="48" height="44" fill="#fbfaf8"/><path d="M86 176H114" stroke="#262329" stroke-width="1"/>
 <text x="100" y="170" text-anchor="middle" fill="#262329" font-family="Italiana,Georgia,serif" font-size="14">A</text></svg>`}
 const samples=[["Rose Dusk","#c9788f"],["Citrus Veil","#d9a63c"],["Midnight Iris","#7b6dc0"],["Ocean Linen","#52a0b8"],["Amber Hour","#c0743c"],["Green Orchard","#7aa56a"],["White Tea","#d8cfae"],["Velvet Oud","#6b3f36"],["Peony Cloud","#e3a1b4"],["Cedar Rain","#6f8f86"],["Vanilla Silk","#d6b47e"],["Black Cherry","#8d2f45"],["Fig Garden","#8b7a9e"],["Sea Salt Sage","#8fb0a4"],["Golden Neroli","#e2b44f"],["Lavender Dawn","#a594cf"],["Smoked Plum","#6e4463"],["Pear Blossom","#b9c47a"],["Santal Noir","#4d4447"],["Coral Bloom","#dd826d"]]
-.map(([name,c],i)=>({id:"sample"+i,brand:"Appearance",name,size:["Eau de Parfum 50 ml","Eau de Parfum 100 ml","Eau de Toilette 100 ml","Extrait 30 ml"][i%4],price:["NT$1,280","NT$2,150","NT$1,650","NT$2,480"][i%4]+" (sample)",svg:sampleArt(i%5,c)}));
+.map(([name,c],i)=>({id:"sample"+i,color:c,brand:"Appearance",name,size:["Eau de Parfum 50 ml","Eau de Parfum 100 ml","Eau de Toilette 100 ml","Extrait 30 ml"][i%4],price:["NT$1,280","NT$2,150","NT$1,650","NT$2,480"][i%4]+" (sample)",svg:sampleArt(i%5,c)}));
+// best sellers chosen from the Shop copy that product's details every time it changes
+let loaded=false;
+function linked(p){const i=samples.findIndex(x=>x.id===p.from);
+if(i>=0){const c=changed[p.from];return c?.removed?null:{...samples[i],...c,svg:c?.img?undefined:samples[i].svg}}
+return items.find(x=>x.id===p.from)||(loaded?null:undefined)}
+function syncBest(){let any=false;P.forEach(p=>{if(!p.from)return;any=true;const x=linked(p);p.gone=x===null;if(!x)return;
+const n=noteInfo(x);Object.assign(p,{name:x.name,mood:typeOf(x)||x.brand,price:x.price,sizes:x.sizes,img:x.img,svg:x.img?undefined:x.svg,color:x.color||p.color||"#b4607a",notes:n.notes,good:n.good,soldOut:isOut(x)})});
+if(any)renderBest()}
 // single perfume page
 let changed={}; // your edits to the starter perfumes
 const isSample=x=>x.id.startsWith("sample");
@@ -521,7 +531,7 @@ function render(){const list=[...items,...samples.map((x,i)=>{const c=changed[x.
 if(c?.removed)return null;
 if(c)return {...x,...c,svg:c.img?undefined:x.svg};
 return showSamples&&i>=items.length?x:null}).filter(Boolean)];
-$("products").replaceChildren(...list.map(tile));shown=list;route()}
+$("products").replaceChildren(...list.map(tile));shown=list;syncBest();if(owner)renderEditor([...$("editor").querySelectorAll("details")].findIndex(d=>d.open));route()}
 render();
 function resetForm(){editing=null;$("form").reset();$("fPhoto").required=true;$("save").textContent="Post perfume";$("status").textContent=""}
 $("add").onclick=()=>{const show=$("form").hidden||!!editing;resetForm();$("form").hidden=!show};
@@ -543,7 +553,7 @@ db=await claude.use("db");if(!db)return;
 db.doc("site/content").onSnapshot(d=>{if(d.exists&&!owner)applySite(d.data())},()=>{});
 db.doc("site/stock").onSnapshot(d=>{outIds=new Set(d.exists?d.data().ids:[]);render()},()=>{});
 db.doc("site/samples").onSnapshot(d=>{changed=d.exists?{...d.data()}:{};render()},()=>{});
-db.collection("perfumes").onSnapshot(q=>{items=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.at-a.at);render()},()=>{});
+db.collection("perfumes").onSnapshot(q=>{items=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.at-a.at);loaded=true;render()},()=>{});
 const user=await claude.use("user");assets=await claude.use("assets");
 canEdit=!!(assets&&user&&await user.canEdit());refresh()})();
 // light / dark switch
@@ -557,7 +567,7 @@ function renderQuote(){const q=$("quote");
 if(owner){q.replaceChildren(el("span",{textContent:quote[0],id:"q0"})," ",el("span",{textContent:quote[1],id:"q1",className:"hi"}));
 [...q.children].forEach((n,i)=>{n.dataset.q=i;n.contentEditable="true";n.style.animation="none";n.oninput=()=>quote[i]=n.textContent});return}
 let k=0;q.replaceChildren(...quote.flatMap((part,h)=>part.split(/\s+/).filter(Boolean).flatMap(w=>{const n=el("span",{textContent:w,className:h?"hi":""});n.style.animationDelay=(k++*.18)+"s";return[n," "]})))}
-const siteData=()=>({text:Object.fromEntries(texts().map(n=>[n.dataset.edit,n.innerText.trim()])),quote:[...quote],best:P.map(p=>({...p,notes:[...p.notes]})),samples:showSamples});
+const siteData=()=>({text:Object.fromEntries(texts().map(n=>[n.dataset.edit,n.innerText.trim()])),quote:[...quote],best:P.map(({svg,gone,...p})=>({...p,notes:[...p.notes]})),samples:showSamples});
 function applySite(d){if(!d)return;
 texts().forEach(n=>{const v=d.text&&d.text[n.dataset.edit];if(typeof v==="string")n.textContent=v});
 if(Array.isArray(d.quote))quote=[String(d.quote[0]??""),String(d.quote[1]??"")];
@@ -573,6 +583,7 @@ const del=el("button",{type:"button",className:"remove",textContent:"Remove this
 const stockBtn=el("button",{type:"button",className:"stockbtn",textContent:p.soldOut?"Mark in stock":"Mark out of stock"});
 stockBtn.onclick=()=>{p.soldOut=!p.soldOut;redraw();renderEditor(n)};
 del.onclick=()=>{P.splice(n,1);redraw();renderEditor()};
+if(p.from)return el("details",{open:n===open},title,el("p",{textContent:p.gone?"This product was removed from the Shop.":"Linked to the Shop. To change its details, use Edit product in the Shop."}),del);
 return el("details",{open:n===open},title,el("div",{className:"fields"},
 field("Name",p.name,v=>{p.name=v;title.textContent="Best seller: "+v}),field("Style",p.mood,v=>p.mood=v),field("Price",p.price,v=>p.price=v),
 field("Top notes",p.notes[0],v=>p.notes[0]=v),field("Heart notes",p.notes[1],v=>p.notes[1]=v),field("Base notes",p.notes[2],v=>p.notes[2]=v),
@@ -580,7 +591,10 @@ field("Good for",p.good,v=>p.good=v),...ML.map(m=>field(m+" ml price",p.sizes?.[
 const more=el("button",{type:"button",className:"btn",textContent:"+ Add best seller"});
 more.onclick=()=>{P.push({name:"New perfume",mood:"Style",good:"when to wear it",price:"Price",color:"#b4607a",notes:["Top","Heart","Base"]});redraw();renderEditor(P.length-1)};
 const box=el("input",{type:"checkbox",checked:showSamples});box.onchange=()=>{showSamples=box.checked;render()};
-$("editor").replaceChildren(...boxes,more,el("label",{className:"check"},box,"Show sample perfumes in the Shop"))}
+const choose=el("select",{},el("option",{value:"",textContent:"Choose a Shop product…"}),...shown.filter(x=>!P.some(p=>p.from===x.id||p.name===x.name)).map(x=>el("option",{value:x.id,textContent:x.name})));
+choose.onchange=()=>{const x=shown.find(i=>i.id===choose.value);if(!x)return;
+P.push({from:x.id,name:x.name,color:x.color||"#b4607a",notes:noteInfo(x).notes,good:noteInfo(x).good});syncBest();pick(0);renderEditor();$("barMsg").textContent="Not published yet. Press Save."};
+$("editor").replaceChildren(...boxes,el("label",{},"Add a best seller from the Shop",choose),more,el("label",{className:"check"},box,"Show sample perfumes in the Shop"))}
 let before=null;
 function leave(){dev=false;refresh()}
 const IDLE="Developer mode: tap dashed text to edit";
