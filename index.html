@@ -209,7 +209,7 @@ Add your Instagram, Facebook or phone number here.</p>
 <div class="dev"><button type="button" id="devBtn">Developer mode</button>
 <form id="devForm" hidden><input type="password" id="devPass" aria-label="Developer password" placeholder="Password" autocomplete="off" required><button>Enter</button></form>
 <div id="devMsg" role="status"></div></div>
-<div class="bar" id="bar" hidden><span id="barMsg" role="status">Developer mode: tap dashed text to edit</span><button class="btn" id="ordersBtn" type="button">Orders</button><button class="btn primary" id="saveExit" type="button">Save and exit</button><button class="btn" id="discard" type="button">Exit without saving</button><button class="btn" id="forget" type="button" hidden>Forget token</button></div>
+<div class="bar" id="bar" hidden><span id="barMsg" role="status">Developer mode: tap dashed text to edit</span><button class="btn" id="ordersBtn" type="button">Orders</button><button class="btn primary" id="saveExit" type="button">Save and exit</button><button class="btn primary" id="saveNow" type="button">Save</button><button class="btn" id="discard" type="button">Exit without saving</button><button class="btn" id="forget" type="button" hidden>Forget token</button></div>
 </div>
 
 <script>
@@ -230,18 +230,28 @@ return{sha:j.sha,data:JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j
 const r=await fetch("data.json",{cache:"no-store"});if(r.status===404)return{data:{}};if(!r.ok)throw new Error("Could not load");return{data:await r.json()}}
 let cache=null,queue=Promise.resolve();const subs=[];
 const read=()=>cache||(cache=load().then(x=>x.data).catch(e=>{cache=null;throw e}));
-const write=change=>{const job=queue.then(async()=>{const{sha,data}=await load();change(data);
-await must(await call("/contents/data.json",{method:"PUT",body:JSON.stringify({message:"Update site",sha,content:b64(new TextEncoder().encode(JSON.stringify(data,null,1)))})}));
-cache=Promise.resolve(data);subs.forEach(f=>f(data))});queue=job.catch(()=>{});return job};
+// changes wait in this browser until you press Save; only Orders are written right away
+const pending=[],files=new Map(),gone=new Set();
+const chain=fn=>{const job=queue.then(fn);queue=job.catch(()=>{});return job};
+const show=data=>{cache=Promise.resolve(data);subs.forEach(f=>f(data))};
+const put=async change=>{const{sha,data}=await load();change(data);
+await must(await call("/contents/data.json",{method:"PUT",body:JSON.stringify({message:"Update site",sha,content:b64(new TextEncoder().encode(JSON.stringify(data,null,1)))})}));return data};
+const stage=change=>chain(async()=>{const data=structuredClone(await read());change(data);pending.push(change);show(data);window.ghChanged?.()});
+const write=(p,change)=>p!=="site/orders"?stage(change):chain(async()=>{const data=await put(change);pending.forEach(f=>f(data));show(data)});
+window.ghPending=()=>pending.length+files.size+gone.size>0;
+window.ghDiscard=()=>chain(async()=>{pending.length=0;files.clear();gone.clear();cache=null;show(await read())});
+window.ghCommit=()=>chain(async()=>{
+for(const[id,file]of files){await must(await call("/contents/images/"+id,{method:"PUT",body:JSON.stringify({message:"Add photo",content:b64(new Uint8Array(await file.arrayBuffer()))})}));files.delete(id)}
+if(pending.length){const n=pending.length;show(await put(d=>pending.slice(0,n).forEach(f=>f(d))));pending.splice(0,n)}
+for(const id of gone){try{const j=await must(await call("/contents/images/"+id));await must(await call("/contents/images/"+id,{method:"DELETE",body:JSON.stringify({message:"Remove photo",sha:j.sha})}))}catch{}gone.delete(id)}});
 const snap=d=>({exists:!!d,data:()=>structuredClone(d)});
 const watch=f=>{subs.push(f);read().then(f,()=>{})};
-const db={doc:p=>({get:async()=>snap((await read())[p]),set:v=>write(d=>d[p]=v),update:v=>write(d=>d[p]={...d[p],...v}),delete:()=>write(d=>delete d[p]),onSnapshot:cb=>watch(d=>cb(snap(d[p])))}),
+const db={doc:p=>({get:async()=>snap((await read())[p]),set:v=>{const c=structuredClone(v);return write(p,d=>d[p]=structuredClone(c))},update:v=>{const c=structuredClone(v);return write(p,d=>d[p]={...d[p],...c})},delete:()=>write(p,d=>delete d[p]),onSnapshot:cb=>watch(d=>cb(snap(d[p])))}),
 collection:c=>({onSnapshot:cb=>watch(d=>cb({docs:Object.keys(d).filter(k=>k.startsWith(c+"/")).map(k=>({id:k.slice(c.length+1),data:()=>structuredClone(d[k])}))}))})};
 const local={};window.photoURL=id=>local[id]||"images/"+encodeURIComponent(id);
 const assets={upload:async file=>{const id=Date.now().toString(36)+"."+(file.type.split("/")[1]||"jpg");
-await must(await call("/contents/images/"+id,{method:"PUT",body:JSON.stringify({message:"Add photo",content:b64(new Uint8Array(await file.arrayBuffer()))})}));
-local[id]=URL.createObjectURL(file);return{id}},
-delete:async id=>{const j=await must(await call("/contents/images/"+id));await must(await call("/contents/images/"+id,{method:"DELETE",body:JSON.stringify({message:"Remove photo",sha:j.sha})}))}};
+files.set(id,file);local[id]=URL.createObjectURL(file);window.ghChanged?.();return{id}},
+delete:async id=>{if(!files.delete(id))gone.add(id)}};
 const check=async()=>{if(!token)return false;const r=await call("");return r.ok&&!!(await r.json()).permissions?.push};
 window.ghLogin=async()=>{if(!await check().catch(()=>false)){token=(prompt("Paste your GitHub token")||"").trim()}
 const ok=await check().catch(()=>false);if(ok){try{localStorage.setItem("ghToken",token)}catch{}}else token="";cache=null;return ok};
@@ -549,11 +559,15 @@ const box=el("input",{type:"checkbox",checked:showSamples});box.onchange=()=>{sh
 $("editor").replaceChildren(...boxes,more,el("label",{className:"check"},box,"Show sample perfumes in the Shop"))}
 let before=null;
 function leave(){dev=false;refresh()}
-$("saveExit").onclick=async()=>{$("saveExit").disabled=true;$("barMsg").textContent="Saving…";
-try{await db.doc("site/content").set(siteData());$("barMsg").textContent="Developer mode: tap dashed text to edit";leave()}
+const IDLE="Developer mode: tap dashed text to edit";
+window.ghChanged=()=>$("barMsg").textContent="Not published yet. Press Save.";
+async function publish(exit){$("saveNow").disabled=$("saveExit").disabled=true;$("barMsg").textContent="Saving…";
+try{await db.doc("site/content").set(siteData());await window.ghCommit?.();before=siteData();$("barMsg").textContent=exit?IDLE:"Saved. Your site updates in a few minutes.";if(exit)leave()}
 catch(err){$("barMsg").textContent="Could not save: "+(err&&err.message||"please try again")}
-$("saveExit").disabled=false};
-$("discard").onclick=()=>{$("barMsg").textContent="Developer mode: tap dashed text to edit";applySite(before);leave()};
+$("saveNow").disabled=$("saveExit").disabled=false}
+$("saveNow").onclick=()=>publish(false);$("saveExit").onclick=()=>publish(true);
+$("discard").onclick=async()=>{$("barMsg").textContent=IDLE;try{await window.ghDiscard?.()}catch{}applySite(before);leave()};
+addEventListener("beforeunload",e=>{if(window.ghPending?.()||(owner&&JSON.stringify(siteData())!==JSON.stringify(before))){e.preventDefault();e.returnValue=""}});
 $("forget").hidden=!window.ghForget;
 $("forget").onclick=()=>{ghForget();canEdit=false;$("discard").click()};
 document.querySelector("nav").addEventListener("click",e=>{if(owner&&e.target.closest("[data-edit]"))e.preventDefault()});
