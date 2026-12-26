@@ -209,7 +209,7 @@ Add your Instagram, Facebook or phone number here.</p>
 <div class="dev"><button type="button" id="devBtn">Developer mode</button>
 <form id="devForm" hidden><input type="password" id="devPass" aria-label="Developer password" placeholder="Password" autocomplete="off" required><button>Enter</button></form>
 <div id="devMsg" role="status"></div></div>
-<div class="bar" id="bar" hidden><span id="barMsg" role="status">Developer mode: tap dashed text to edit</span><button class="btn" id="ordersBtn" type="button">Orders</button><button class="btn primary" id="saveExit" type="button">Save and exit</button><button class="btn" id="discard" type="button">Exit without saving</button></div>
+<div class="bar" id="bar" hidden><span id="barMsg" role="status">Developer mode: tap dashed text to edit</span><button class="btn" id="ordersBtn" type="button">Orders</button><button class="btn primary" id="saveExit" type="button">Save and exit</button><button class="btn" id="discard" type="button">Exit without saving</button><button class="btn" id="forget" type="button" hidden>Forget token</button></div>
 </div>
 
 <script>
@@ -218,12 +218,15 @@ Add your Instagram, Facebook or phone number here.</p>
 const user=location.hostname.split(".")[0],seg=location.pathname.split("/")[1]||"";
 const repo=seg&&!seg.includes(".")?seg:user+".github.io";
 const api=`https://api.github.com/repos/${user}/${repo}`;
-let token="";try{token=sessionStorage.getItem("ghToken")||""}catch{}
-const call=(path,opt={})=>fetch(api+path,{cache:"no-store",...opt,headers:{Accept:"application/vnd.github+json",...(token?{Authorization:"Bearer "+token}:{})}});
+let token="";try{token=localStorage.getItem("ghToken")||""}catch{}
+const forget=()=>{token="";cache=null;try{localStorage.removeItem("ghToken")}catch{}};
+// an expired or deleted token (401) is forgotten, so you are asked for a new one
+const call=async(path,opt={})=>{const r=await fetch(api+path,{cache:"no-store",...opt,headers:{Accept:"application/vnd.github+json",...(token?{Authorization:"Bearer "+token}:{})}});
+if(r.status===401&&token)forget();return r};
 const b64=bytes=>{let s="";for(let i=0;i<bytes.length;i+=32768)s+=String.fromCharCode(...bytes.subarray(i,i+32768));return btoa(s)};
 const must=async r=>{if(!r.ok)throw new Error("GitHub error "+r.status);return r.json()};
-async function load(){if(token){const r=await call("/contents/data.json");if(r.status===404)return{data:{}};const j=await must(r);
-return{sha:j.sha,data:JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,"")),c=>c.charCodeAt(0))))}}
+async function load(){if(token){const r=await call("/contents/data.json");if(r.status!==401){if(r.status===404)return{data:{}};const j=await must(r);
+return{sha:j.sha,data:JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,"")),c=>c.charCodeAt(0))))}}}
 const r=await fetch("data.json",{cache:"no-store"});if(r.status===404)return{data:{}};if(!r.ok)throw new Error("Could not load");return{data:await r.json()}}
 let cache=null,queue=Promise.resolve();const subs=[];
 const read=()=>cache||(cache=load().then(x=>x.data).catch(e=>{cache=null;throw e}));
@@ -241,7 +244,8 @@ local[id]=URL.createObjectURL(file);return{id}},
 delete:async id=>{const j=await must(await call("/contents/images/"+id));await must(await call("/contents/images/"+id,{method:"DELETE",body:JSON.stringify({message:"Remove photo",sha:j.sha})}))}};
 const check=async()=>{if(!token)return false;const r=await call("");return r.ok&&!!(await r.json()).permissions?.push};
 window.ghLogin=async()=>{if(!await check().catch(()=>false)){token=(prompt("Paste your GitHub token")||"").trim()}
-const ok=await check().catch(()=>false);try{ok?sessionStorage.setItem("ghToken",token):sessionStorage.removeItem("ghToken")}catch{}if(!ok)token="";cache=null;return ok};
+const ok=await check().catch(()=>false);if(ok){try{localStorage.setItem("ghToken",token)}catch{}}else token="";cache=null;return ok};
+window.ghForget=forget;
 window.claude={use:async n=>({db,assets,user:{canEdit:check}})[n]};
 })();
 </script>
@@ -550,6 +554,8 @@ try{await db.doc("site/content").set(siteData());$("barMsg").textContent="Develo
 catch(err){$("barMsg").textContent="Could not save: "+(err&&err.message||"please try again")}
 $("saveExit").disabled=false};
 $("discard").onclick=()=>{$("barMsg").textContent="Developer mode: tap dashed text to edit";applySite(before);leave()};
+$("forget").hidden=!window.ghForget;
+$("forget").onclick=()=>{ghForget();canEdit=false;$("discard").click()};
 document.querySelector("nav").addEventListener("click",e=>{if(owner&&e.target.closest("[data-edit]"))e.preventDefault()});
 renderQuote();
 // developer mode: shows the editing tools after the password
