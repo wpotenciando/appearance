@@ -367,7 +367,9 @@ b.onclick=()=>save(b,out?{soldOut:false,stock:null}:{soldOut:true});
 const edit=el("button",{type:"button",className:"remove",textContent:"Edit product"});
 edit.onclick=()=>{editing=x;$("form").hidden=false;$("fPhoto").required=false;
 $("fBrand").value=x.brand;$("fName").value=x.name;$("fSize").value=typeOf(x);const info=noteInfo(x);["fTop","fHeart","fBase"].forEach((id,i)=>$(id).value=info.notes[i]);$("fGood").value=info.good;ML.forEach(m=>$("f"+m).value=sizesOf(x)[m]||"");$("save").textContent="Save changes";$("status").textContent="Editing "+x.name;$("form").scrollIntoView({block:"center"})};
-card.append(b,edit);
+const best=el("button",{type:"button",className:"stockbtn",textContent:inBest(x)?"In Best seller":"Add to Best seller",disabled:inBest(x)});
+best.onclick=()=>addBest(x);
+card.append(best,b,edit);
 if(!isSample(x)){const del=el("button",{type:"button",className:"remove",textContent:"Remove"});
 del.onclick=async()=>{if(del.dataset.sure!=="1"){del.dataset.sure="1";del.textContent="Click again to remove";return}
 del.disabled=true;try{await db.doc("perfumes/"+x.id).delete()}catch{del.disabled=false;del.textContent="Could not remove, try again";return}
@@ -406,6 +408,9 @@ return items.find(x=>x.id===p.from)||(loaded?null:undefined)}
 function syncBest(){let any=false;P.forEach(p=>{if(!p.from)return;any=true;const x=linked(p);p.gone=x===null;if(!x)return;
 const n=noteInfo(x);Object.assign(p,{name:x.name,mood:typeOf(x)||x.brand,price:x.price,sizes:x.sizes,img:x.img,svg:x.img?undefined:x.svg,color:x.color||p.color||"#b4607a",notes:n.notes,good:n.good,soldOut:isOut(x)})});
 if(any)renderBest()}
+const inBest=x=>P.some(p=>!p.gone&&(p.from===x.id||p.name===x.name));
+function addBest(x){if(inBest(x))return;const n=noteInfo(x);
+P.push({from:x.id,name:x.name,color:x.color||"#b4607a",notes:n.notes,good:n.good});syncBest();pick(0);render();$("barMsg").textContent="Not published yet. Press Save."}
 // single perfume page
 let changed={}; // your edits to the starter perfumes
 const isSample=x=>x.id.startsWith("sample");
@@ -582,7 +587,7 @@ try{p.img=(await assets.upload(photo.files[0])).id;redraw();$("barMsg").textCont
 const del=el("button",{type:"button",className:"remove",textContent:"Remove this best seller",disabled:P.length<2});
 const stockBtn=el("button",{type:"button",className:"stockbtn",textContent:p.soldOut?"Mark in stock":"Mark out of stock"});
 stockBtn.onclick=()=>{p.soldOut=!p.soldOut;redraw();renderEditor(n)};
-del.onclick=()=>{P.splice(n,1);redraw();renderEditor()};
+del.onclick=()=>{P.splice(n,1);redraw();render()};
 if(p.from)return el("details",{open:n===open},title,el("p",{textContent:p.gone?"This product was removed from the Shop.":"Linked to the Shop. To change its details, use Edit product in the Shop."}),del);
 return el("details",{open:n===open},title,el("div",{className:"fields"},
 field("Name",p.name,v=>{p.name=v;title.textContent="Best seller: "+v}),field("Style",p.mood,v=>p.mood=v),field("Price",p.price,v=>p.price=v),
@@ -592,8 +597,7 @@ const more=el("button",{type:"button",className:"btn",textContent:"+ Add best se
 more.onclick=()=>{P.push({name:"New perfume",mood:"Style",good:"when to wear it",price:"Price",color:"#b4607a",notes:["Top","Heart","Base"]});redraw();renderEditor(P.length-1)};
 const box=el("input",{type:"checkbox",checked:showSamples});box.onchange=()=>{showSamples=box.checked;render()};
 const choose=el("select",{},el("option",{value:"",textContent:"Choose a Shop product…"}),...shown.filter(x=>!P.some(p=>p.from===x.id||p.name===x.name)).map(x=>el("option",{value:x.id,textContent:x.name})));
-choose.onchange=()=>{const x=shown.find(i=>i.id===choose.value);if(!x)return;
-P.push({from:x.id,name:x.name,color:x.color||"#b4607a",notes:noteInfo(x).notes,good:noteInfo(x).good});syncBest();pick(0);renderEditor();$("barMsg").textContent="Not published yet. Press Save."};
+choose.onchange=()=>{const x=shown.find(i=>i.id===choose.value);if(x)addBest(x)};
 $("editor").replaceChildren(...boxes,el("label",{},"Add a best seller from the Shop",choose),more,el("label",{className:"check"},box,"Show sample perfumes in the Shop"))}
 let before=null;
 function leave(){dev=false;refresh()}
