@@ -1,5 +1,23 @@
 {
  "site/content": {
+  "text": {
+   "brand": "APPEARANCE",
+   "nav1": "Best seller",
+   "nav2": "Shop",
+   "nav3": "Story",
+   "nav4": "Order",
+   "h1": "Best seller",
+   "h2": "Shop",
+   "h3": "Our story",
+   "story": "Every bottle begins with a moment worth keeping: a garden after rain, a warm evening, clean linen in the sun. We blend each scent to bring that moment back.",
+   "h4": "Order yours",
+   "order": "Choose a scent above, copy the message and send it to us on your favorite chat app.\n\nAdd your Instagram, Facebook or phone number here.",
+   "footer": "Appearance Parfums · Sample brand and products for preview"
+  },
+  "quote": [
+   "Some memories have no photograph,",
+   "only a scent."
+  ],
   "best": [
    {
     "name": "Rose Dusk",
@@ -74,25 +92,7 @@
     "price": "Price to be added"
    }
   ],
-  "quote": [
-   "Some memories have no photograph,",
-   "only a scent."
-  ],
-  "samples": true,
-  "text": {
-   "brand": "APPEARANCE",
-   "footer": "Appearance Parfums · Sample brand and products for preview",
-   "h1": "Best seller",
-   "h2": "Shop",
-   "h3": "Our story",
-   "h4": "Order yours",
-   "nav1": "Best seller",
-   "nav2": "Shop",
-   "nav3": "Story",
-   "nav4": "Order",
-   "order": "Choose a scent above, copy the message and send it to us on your favorite chat app.\n\nAdd your Instagram, Facebook or phone number here.",
-   "story": "Every bottle begins with a moment worth keeping: a garden after rain, a warm evening, clean linen in the sun. We blend each scent to bring that moment back."
-  }
+  "samples": true
  },
  "site/samples": {
   "sample1": {
