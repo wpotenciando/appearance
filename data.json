@@ -132,12 +132,6 @@
  "site/orders": {
   "list": [
    {
-    "ref": "AP-S0.50.2-O2DW",
-    "items": "2 x Hawas Ice Eau de Parfum 50 ml, NT$1,280 (sample) each",
-    "at": 1798294814723,
-    "status": "New order"
-   },
-   {
     "ref": "AP-S0.50.2-1NZ6",
     "items": "2 x Hawas Ice Eau de Parfum 50 ml, NT$1,280 (sample) each",
     "at": 1798294788588,
