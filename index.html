@@ -380,7 +380,6 @@ const c=el("button",{type:"button",className:"chip",textContent:n+" ml"});c.data
 const paint=()=>{chips.forEach(c=>c.setAttribute("aria-pressed",c.dataset.ml===ml));
 price.textContent=ml?sizes[ml]:x.price;title.textContent=[x.name,typeOf(x),ml&&ml+" ml"].filter(Boolean).join(" ")};paint();
 const line=()=>`${title.textContent}, ${price.textContent}`;
-const msg=el("pre",{hidden:true});
 const buy=el("button",{type:"button",className:"wide solid",textContent:"Check out",disabled:sold});
 let ref="",last="";
 buy.onclick=()=>{const chosen={id:x.id,ml,qty,line:line()};
@@ -388,11 +387,7 @@ askDetails(who=>{const order=chosen.qty+" x "+chosen.line;
 const details="\nName: "+who.name+"\nDelivery address: "+who.address+"\nPayment method: "+who.pay;
 if(order+details!==last){last=order+details;ref="AP-"+codeOf(chosen.id)+"."+chosen.ml+"."+chosen.qty+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
 const full=ref+"~"+pack(who);
-msg.textContent="Reference number: "+full+"\nHello! I would like to order:\n"+order+details;
-msg.hidden=false;copy.hidden=false;copy.textContent="Copy order message";showRef(ref,full)})};
-const copy=el("button",{type:"button",className:"wide",hidden:true});
-copy.onclick=()=>{const fail=()=>{getSelection().selectAllChildren(msg);copy.textContent="Selected, now copy it"};
-navigator.clipboard?navigator.clipboard.writeText(msg.textContent).then(()=>copy.textContent="Copied. Send it to us",fail):fail()};
+showRef(ref,full)})};
 $("detail").replaceChildren(
 el("div",{},el("a",{className:"goback",href:"#shop",textContent:"← Back"}),art),
 el("div",{className:"info"},el("small",{textContent:x.brand}),title,el("div",{textContent:"No reviews yet"}),
@@ -401,7 +396,7 @@ price,
 el("div",{className:"row"},el("span",{textContent:"Size "}),...chips),
 el("div",{className:"row",textContent:"Quantity"}),
 el("div",{className:"step"},step("−",-1,"Less"),out,step("+",1,"More")),
-buy,msg,copy,notesBox(x)))}
+buy,notesBox(x)))}
 function notesBox(x){const n=noteInfo(x);
 return el("div",{className:"about"},el("h3",{textContent:"Notes"}),
 el("dl",{},...stages.map((st,i)=>el("div",{},el("dt",{textContent:st[0]}),el("dd",{textContent:n.notes[i]||"To be added"})))),
@@ -472,7 +467,7 @@ buyer=who;d.close();done(who)};
 d.append(form);d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
 function showRef(ref,full){const d=el("dialog",{className:"refbox"});
 d.append(el("p",{textContent:"Your reference number"}),el("strong",{textContent:ref,style:"user-select:none"}),
-el("p",{},"Tap Copy reference number, then send it to ",el("a",{href:"mailto:segagt678@shopeemobile-external.com",textContent:"segagt678@shopeemobile-external.com"})," on Seatalk or message them on Facebook, ",el("a",{href:"https://fb.com/swm.winglenn",target:"_blank",rel:"noopener",textContent:"fb.com/swm.winglenn"})),
+el("p",{},"Tap Copy reference number, then send it to ","segagt678@shopeemobile-external.com in SeaTalk"," or message them on Facebook, ",el("a",{href:"https://fb.com/swm.winglenn",target:"_blank",rel:"noopener",textContent:"fb.com/swm.winglenn"})),
 el("button",{type:"button",className:"wide solid",textContent:"Copy reference number",onclick:e=>{const b=e.target;
 const fail=()=>{const t=el("pre",{textContent:full});b.before(t);getSelection().selectAllChildren(t);b.textContent="Selected, now copy it"};
 navigator.clipboard?navigator.clipboard.writeText(full).then(()=>b.textContent="Copied",fail):fail()}}),
