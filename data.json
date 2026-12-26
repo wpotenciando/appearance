@@ -129,7 +129,8 @@
    "img": "my4h8d4v.png"
   },
   "sample3": {
-   "soldOut": true
+   "soldOut": false,
+   "stock": null
   },
   "sample2": {
    "soldOut": false,
@@ -140,7 +141,7 @@
    "stock": null
   },
   "sample4": {
-   "soldOut": true,
+   "soldOut": false,
    "stock": null
   },
   "sample10": {
@@ -185,7 +186,7 @@
    "stock": null
   },
   "sample5": {
-   "soldOut": true,
+   "soldOut": false,
    "stock": null
   }
  },
