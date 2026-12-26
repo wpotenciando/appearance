@@ -20,6 +20,26 @@
   ],
   "best": [
    {
+    "from": "sample0",
+    "name": "Hawas Ice",
+    "color": "#c9788f",
+    "notes": [
+     "Pink pepper, lychee",
+     "Damask rose, peony",
+     "White musk, amber"
+    ],
+    "good": "romantic evenings and special dates",
+    "mood": "Eau de Parfum",
+    "price": "Price to be added",
+    "sizes": {
+     "10": "Price to be added",
+     "50": "NT$1,280 (sample)",
+     "100": "Price to be added"
+    },
+    "img": "my4h8d4v.png",
+    "soldOut": false
+   },
+   {
     "name": "Rose Dusk",
     "color": "#b4607a",
     "good": "romantic evenings and special dates",
