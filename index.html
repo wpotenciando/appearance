@@ -171,6 +171,30 @@ body.editing{padding-bottom:90px}
 .checkout input:not([type=radio]),.checkout textarea{display:block;width:100%;font:inherit;padding:8px 10px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px}
 .checkout fieldset{border:1px solid var(--line);border-radius:4px;margin:0 0 16px;display:flex;gap:24px}
 .checkout fieldset label{margin:4px 0}
+/* phones */
+@media(max-width:600px){
+nav{padding-block:14px;gap:6px}
+nav div{width:100%;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap}
+nav a,.mode{display:inline-flex;align-items:center;min-height:44px}
+input:not([type=checkbox]):not([type=radio]),textarea{font-size:16px!important}
+.quote{min-height:340px;gap:24px;padding-block:32px 48px}
+section,.shop>.wrap{padding-block:48px}
+.big{height:300px}
+.goback{padding-block:12px;margin-bottom:6px}
+.chip{min-height:44px;min-width:72px}
+.row>span{width:100%}
+.wide,.card .buy{min-height:48px}
+.remove,.stockbtn{min-height:40px}
+.product{font-size:.9rem}
+.heart{min-width:44px;min-height:44px}
+.checkout fieldset label{display:flex;align-items:center;gap:6px;min-height:44px}
+.refbox{max-height:90dvh;padding:20px}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bar span{grid-column:1/-1;text-align:center;font-size:.85rem}
+.bar .btn{padding:9px 6px}
+body.editing{padding-bottom:200px}
+.orders{padding-top:20px}
+}
 </style>
 
 <div class="wrap">
