@@ -30,11 +30,11 @@
     ],
     "good": "romantic Daily wear, hot weather, casual outings, office, dates, beach trand special dates",
     "mood": "Eau de Parfum",
-    "price": "350",
+    "price": "₱350",
     "sizes": {
-     "10": "350",
+     "10": "₱350",
      "50": "Not available",
-     "100": "2600 (Negotiable)"
+     "100": "₱2600 (Negotiable)"
     },
     "img": "my4h8d4v.png",
     "soldOut": false
@@ -50,11 +50,11 @@
     ],
     "good": "Date nights, formal events, romantic dinners, office wear, special occasions, and evening",
     "mood": "Eau de Parfum",
-    "price": "350",
+    "price": "₱350",
     "sizes": {
-     "10": "350",
+     "10": "₱350",
      "50": "Not available",
-     "100": "3000(Negotiable)"
+     "100": "₱3000(Negotiable)"
     },
     "img": "my5m6ne1.png",
     "soldOut": false
@@ -138,12 +138,12 @@
   "sample1": {
    "brand": "Appearance",
    "name": "Hawas London",
-   "price": "350",
+   "price": "₱350",
    "size": "Eau de Parfum",
    "sizes": {
-    "10": "350",
+    "10": "₱350",
     "50": "Not available",
-    "100": "3000(Negotiable)"
+    "100": "₱3000(Negotiable)"
    },
    "soldOut": false,
    "stock": null,
@@ -160,9 +160,9 @@
    "name": "Hawas Ice",
    "size": "Eau de Parfum",
    "sizes": {
-    "10": "350",
+    "10": "₱350",
     "50": "Not available",
-    "100": "2600 (Negotiable)"
+    "100": "₱2600 (Negotiable)"
    },
    "notes": [
     "Frozen Apple, Italian Bergamot, Italian Lemon, and Star Anise.",
@@ -170,7 +170,7 @@
     "Crystal Moss, Driftwood, Amber, and Musk."
    ],
    "good": "romantic Daily wear, hot weather, casual outings, office, dates, beach trand special dates",
-   "price": "350",
+   "price": "₱350",
    "stock": null,
    "soldOut": false,
    "img": "my4h8d4v.png"
