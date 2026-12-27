@@ -34,7 +34,7 @@
     "sizes": {
      "10": "350",
      "50": "Not available",
-     "100": "2500 (Negotiable)"
+     "100": "2600 (Negotiable)"
     },
     "img": "my4h8d4v.png",
     "soldOut": false
@@ -44,17 +44,17 @@
     "name": "Hawas London",
     "color": "#d9a63c",
     "notes": [
-     "Bergamot, yuzu",
-     "Neroli, green tea",
-     "Cedar, light musk"
+     "Pink Pepper, Pear, and Saffron.",
+     "Rose, Frankincense, and White Flowers.",
+     "Blonde Woods, Amber, Musk, and Vanilla."
     ],
-    "good": "warm days, daily wear, the office",
+    "good": "Date nights, formal events, romantic dinners, office wear, special occasions, and evening",
     "mood": "Eau de Parfum",
-    "price": "6",
+    "price": "350",
     "sizes": {
-     "10": "6",
-     "50": "9",
-     "100": "NT$2,150 (sample)"
+     "10": "350",
+     "50": "Not available",
+     "100": "3000(Negotiable)"
     },
     "img": "my5m6ne1.png",
     "soldOut": false
@@ -138,21 +138,21 @@
   "sample1": {
    "brand": "Appearance",
    "name": "Hawas London",
-   "price": "6",
+   "price": "350",
    "size": "Eau de Parfum",
    "sizes": {
-    "10": "6",
-    "50": "9",
-    "100": "NT$2,150 (sample)"
+    "10": "350",
+    "50": "Not available",
+    "100": "3000(Negotiable)"
    },
    "soldOut": false,
    "stock": null,
    "notes": [
-    "Bergamot, yuzu",
-    "Neroli, green tea",
-    "Cedar, light musk"
+    "Pink Pepper, Pear, and Saffron.",
+    "Rose, Frankincense, and White Flowers.",
+    "Blonde Woods, Amber, Musk, and Vanilla."
    ],
-   "good": "warm days, daily wear, the office",
+   "good": "Date nights, formal events, romantic dinners, office wear, special occasions, and evening",
    "img": "my5m6ne1.png"
   },
   "sample0": {
@@ -162,7 +162,7 @@
    "sizes": {
     "10": "350",
     "50": "Not available",
-    "100": "2500 (Negotiable)"
+    "100": "2600 (Negotiable)"
    },
    "notes": [
     "Frozen Apple, Italian Bergamot, Italian Lemon, and Star Anise.",
@@ -229,7 +229,7 @@
    "soldOut": true
   },
   "sample7": {
-   "soldOut": false,
+   "soldOut": true,
    "stock": null
   },
   "sample5": {
