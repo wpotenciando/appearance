@@ -24,17 +24,17 @@
     "name": "Hawas Ice",
     "color": "#c9788f",
     "notes": [
-     "Pink pepper, lychee",
-     "Damask rose, peony",
-     "White musk, amber"
+     "Frozen Apple, Italian Bergamot, Italian Lemon, and Star Anise.",
+     "Orange Blossom, Iced Marine Accord, Plum, and Ceylon Cardamom.",
+     "Crystal Moss, Driftwood, Amber, and Musk."
     ],
-    "good": "romantic evenings and special dates",
+    "good": "romantic Daily wear, hot weather, casual outings, office, dates, beach trand special dates",
     "mood": "Eau de Parfum",
-    "price": "Price to be added",
+    "price": "350",
     "sizes": {
-     "10": "Price to be added",
-     "50": "NT$1,280 (sample)",
-     "100": "Price to be added"
+     "10": "350",
+     "50": "Not available",
+     "100": "2500 (Negotiable)"
     },
     "img": "my4h8d4v.png",
     "soldOut": false
@@ -160,17 +160,17 @@
    "name": "Hawas Ice",
    "size": "Eau de Parfum",
    "sizes": {
-    "10": "Price to be added",
-    "50": "NT$1,280 (sample)",
-    "100": "Price to be added"
+    "10": "350",
+    "50": "Not available",
+    "100": "2500 (Negotiable)"
    },
    "notes": [
-    "Pink pepper, lychee",
-    "Damask rose, peony",
-    "White musk, amber"
+    "Frozen Apple, Italian Bergamot, Italian Lemon, and Star Anise.",
+    "Orange Blossom, Iced Marine Accord, Plum, and Ceylon Cardamom.",
+    "Crystal Moss, Driftwood, Amber, and Musk."
    ],
-   "good": "romantic evenings and special dates",
-   "price": "Price to be added",
+   "good": "romantic Daily wear, hot weather, casual outings, office, dates, beach trand special dates",
+   "price": "350",
    "stock": null,
    "soldOut": false,
    "img": "my4h8d4v.png"
