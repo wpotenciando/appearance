@@ -117,7 +117,7 @@
  "site/samples": {
   "sample1": {
    "brand": "Appearance",
-   "name": "Citrus Veil",
+   "name": "Hawas London",
    "price": "6",
    "size": "Eau de Parfum",
    "sizes": {
@@ -126,7 +126,14 @@
     "100": "NT$2,150 (sample)"
    },
    "soldOut": false,
-   "stock": null
+   "stock": null,
+   "notes": [
+    "Bergamot, yuzu",
+    "Neroli, green tea",
+    "Cedar, light musk"
+   ],
+   "good": "warm days, daily wear, the office",
+   "img": "my5m6ne1.png"
   },
   "sample0": {
    "brand": "Appearance",
@@ -149,11 +156,11 @@
    "img": "my4h8d4v.png"
   },
   "sample3": {
-   "soldOut": false,
+   "soldOut": true,
    "stock": null
   },
   "sample2": {
-   "soldOut": false,
+   "soldOut": true,
    "stock": null
   },
   "sample6": {
@@ -161,7 +168,7 @@
    "stock": null
   },
   "sample4": {
-   "soldOut": false,
+   "soldOut": true,
    "stock": null
   },
   "sample10": {
@@ -206,7 +213,7 @@
    "stock": null
   },
   "sample5": {
-   "soldOut": false,
+   "soldOut": true,
    "stock": null
   }
  },
