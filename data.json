@@ -40,6 +40,26 @@
     "soldOut": false
    },
    {
+    "from": "sample1",
+    "name": "Hawas London",
+    "color": "#d9a63c",
+    "notes": [
+     "Bergamot, yuzu",
+     "Neroli, green tea",
+     "Cedar, light musk"
+    ],
+    "good": "warm days, daily wear, the office",
+    "mood": "Eau de Parfum",
+    "price": "6",
+    "sizes": {
+     "10": "6",
+     "50": "9",
+     "100": "NT$2,150 (sample)"
+    },
+    "img": "my5m6ne1.png",
+    "soldOut": false
+   },
+   {
     "name": "Rose Dusk",
     "color": "#b4607a",
     "good": "romantic evenings and special dates",
